@@ -43,6 +43,18 @@ class Certificate(models.Model):
     serial_number = models.CharField(max_length=20, blank=True, default='')
     registration_number = models.CharField(max_length=100, blank=True, default='', db_index=True)
 
+    # Typing Speed Specific Fields (Optional & Nullable for Typing Courses)
+    typing_speed_wpm = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        verbose_name="Typing Speed (W.P.M.)"
+    )
+    typing_speed_kph = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name="Typing Speed (KPH)"
+    )
+
     class Meta:
         constraints = [
             models.UniqueConstraint(
@@ -176,6 +188,16 @@ class Certificate(models.Model):
             course_name == 'english speaking' or
             ('english' in course_name and ('spoken' in course_name or 'speaking' in course_name))
         )
+
+    @property
+    def is_typing_course(self):
+        """Returns True if the certificate belongs to a typing course or has typing speed specified."""
+        if self.typing_speed_wpm is not None:
+            return True
+        if not getattr(self, 'course', None):
+            return False
+        course_name = (getattr(self.course, 'name', None) or str(self.course) or '').strip().lower()
+        return 'type' in course_name or 'typing' in course_name
 
     @property
     def prefix(self):

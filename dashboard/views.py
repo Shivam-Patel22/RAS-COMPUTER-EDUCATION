@@ -1102,11 +1102,15 @@ def print_certificate(request, pk):
         return response
 
     verification_url = get_certificate_verify_url(cert, request=request)
-    from certificates.utils import generate_qr_data_uri
+    from certificates.utils import generate_qr_data_uri, format_period_wording
     qr_data_uri = generate_qr_data_uri(verification_url)
+    from_str, to_str, year_str = format_period_wording(cert.course_start_date, cert.course_end_date, cert.issue_date)
 
     context = {
         'certificate': cert,
+        'from_str': from_str,
+        'to_str': to_str,
+        'year_str': year_str,
         'verification_url': verification_url,
         'certificate_verify_url': get_certificate_verify_url(),
         'qr_data_uri': qr_data_uri,

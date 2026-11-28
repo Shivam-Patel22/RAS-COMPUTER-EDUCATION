@@ -170,3 +170,54 @@ def download_certificate_pdf(request, certificate_id):
     response = HttpResponse(pdf_bytes, content_type='application/pdf')
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
     return response
+
+
+def certificate_debug_view(request):
+    """
+    DEBUG-only view for calibration and pixel-perfect comparison against
+    the reference certificate photograph (media_1795874968210_240b533a.jpg).
+    """
+    from django.conf import settings
+    if not settings.DEBUG:
+        raise Http404("Debug view only available when DEBUG=True")
+
+    import datetime
+    from courses.models import Course
+    from .utils import format_period_wording
+
+    dummy_course = Course(name="ENGLISH TYPE")
+    dummy_cert = Certificate(
+        certificate_id="RAS-2024-06-TY-100000-1001",
+        student_name="THAKOR YASH BALDEVJI",
+        course=dummy_course,
+        course_start_date=datetime.date(2024, 5, 4),
+        course_end_date=datetime.date(2024, 6, 3),
+        issue_date=datetime.date(2024, 6, 12),
+        typing_speed_wpm=28,
+        typing_speed_kph=6800,
+        grade="A+",
+    )
+
+    if request.GET.get('format') == 'pdf':
+        pdf_bytes = generate_certificate_pdf(dummy_cert, request=request)
+        response = HttpResponse(pdf_bytes, content_type='application/pdf')
+        response['Content-Disposition'] = 'inline; filename="calibration_debug.pdf"'
+        return response
+
+    from_str, to_str, year_str = format_period_wording(
+        dummy_cert.course_start_date,
+        dummy_cert.course_end_date,
+        dummy_cert.issue_date
+    )
+    verification_url = get_certificate_verify_url(dummy_cert, request=request)
+    qr_data_uri = generate_qr_data_uri(verification_url)
+
+    context = {
+        'certificate': dummy_cert,
+        'from_str': from_str,
+        'to_str': to_str,
+        'year_str': year_str,
+        'qr_data_uri': qr_data_uri,
+        'verification_url': verification_url,
+    }
+    return render(request, 'dashboard/certificate_debug.html', context)

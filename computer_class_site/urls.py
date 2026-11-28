@@ -33,3 +33,8 @@ if settings.DEBUG or getattr(settings, 'SERVE_MEDIA', True):
     urlpatterns += [
         re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
     ]
+
+# Debug-only calibration route for pixel-perfect certificate alignment
+if settings.DEBUG:
+    from certificates.views import certificate_debug_view
+    urlpatterns.append(path('certificate-debug/', certificate_debug_view, name='certificate_debug'))

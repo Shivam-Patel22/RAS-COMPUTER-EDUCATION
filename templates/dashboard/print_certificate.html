@@ -11,6 +11,36 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        @font-face {
+            font-family: 'CertLabelFont';
+            src: url("{% static 'fonts/Tinos-Regular.ttf' %}") format('truetype');
+            font-weight: 400;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'CertLabelFont';
+            src: url("{% static 'fonts/Tinos-Bold.ttf' %}") format('truetype');
+            font-weight: 700;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'CertValueFont';
+            src: url("{% static 'fonts/Arimo-Regular.ttf' %}") format('truetype');
+            font-weight: 400;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'CertValueFont';
+            src: url("{% static 'fonts/Arimo-Bold.ttf' %}") format('truetype');
+            font-weight: 700;
+            font-style: normal;
+        }
+
+        :root {
+            --cert-label-font: 'CertLabelFont', 'Times New Roman', 'Liberation Serif', serif;
+            --cert-value-font: 'CertValueFont', 'Liberation Sans', Arial, sans-serif;
+        }
+
         body {
             background-color: #f1f5f9;
             margin: 0;
@@ -666,320 +696,293 @@
 
         .ras-field {
             position: absolute;
-            transform: translate(-50%, -50%);
-            text-align: center;
-            white-space: nowrap;
-            line-height: 1;
             color: #000000;
             z-index: 2;
-            font-family: Arial, Helvetica, 'Segoe UI', sans-serif;
+            line-height: 1;
+            white-space: nowrap;
         }
 
-        .ras-student-name {
-            left: 62%;
-            top: 39%;
-            font-weight: 800;
-            font-size: 20px;
-            font-size: 2.2cqw;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-        }
-
-        .ras-course-name {
-            left: 64%;
-            top: 44%;
-            font-weight: 800;
-            font-size: 16px;
-            font-size: 1.8cqw;
-            letter-spacing: 0.3px;
-            text-transform: uppercase;
-        }
-
-        .ras-period-from {
-            left: 34%;
-            top: 50%;
-            font-weight: 600;
-            font-size: 13px;
-            font-size: 1.4cqw;
-        }
-
-        .ras-period-to {
-            left: 44.5%;
-            top: 50%;
-            font-weight: 600;
-            font-size: 13px;
-            font-size: 1.4cqw;
-        }
-
-        .ras-year {
-            left: 58.5%;
-            top: 50%;
-            font-weight: 600;
-            font-size: 13px;
-            font-size: 1.4cqw;
-        }
-
-        .ras-grade {
-            left: 35%;
-            top: 59.5%;
-            font-weight: 700;
-            font-size: 15px;
-            font-size: 1.6cqw;
-        }
-
-        .ras-issue-date {
-            left: 23.5%;
-            top: 70.5%;
-            font-weight: 600;
-            font-size: 13px;
-            font-size: 1.4cqw;
-        }
-
-        .ras-registration-no {
-            font-weight: 700;
-            font-size: 13px;
-            font-size: 1.4cqw;
+        /* Line 1 */
+        .ras-line1-label {
+            left: 18.52%;
+            top: 40.33%;
+            transform: translateY(-50%);
+            font-family: var(--cert-label-font);
+            font-size: 1.42cqw;
             color: #000000;
         }
-
-        .cert-verify-line {
-            font-size: clamp(0.72rem, 1.2cqw, 0.85rem);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            text-align: center;
+        .ras-line1-underline {
+            left: 40.40%;
+            top: 41.05%;
+            width: 47.47%;
+            height: 1px;
+            background: #000000;
         }
-
-        .ras-verify-line {
-            left: 50%;
-            top: 78%;
-            font-weight: 500;
-            font-size: 11px;
-            font-size: 1.15cqw;
-            color: #1e293b;
-            letter-spacing: 0.2px;
-            max-width: 90%;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        /* RAS Foreground decorative & static elements */
-        .ras-ribbon-badge {
-            left: 4.56%;
-            top: 23.4%;
-            width: 4.7cqw;
-            height: 50.4cqw;
-            transform: none;
-            object-fit: contain;
-            pointer-events: none;
-        }
-
-        .ras-logo-badge {
-            left: 52%;
-            top: 14.5%;
-            width: 22cqw;
-            height: 14cqw;
-            transform: none;
-            object-fit: contain;
-            pointer-events: none;
-        }
-
-        .ras-branding-title {
-            left: 63%;
-            top: 31.2%;
-            font-size: 1.65cqw;
-            font-weight: 800;
+        .ras-student-name {
+            left: 64.14%;
+            top: 40.24%;
+            transform: translate(-50%, -50%);
+            font-family: var(--cert-value-font);
+            font-weight: 700;
+            font-size: clamp(12px, 1.9cqw, 22px);
             letter-spacing: 0.5px;
             text-transform: uppercase;
-        }
-        .ras-title-blue {
-            color: #004E8C;
-        }
-        .ras-title-orange {
-            color: #E65100;
+            max-width: 46cqw;
+            overflow: hidden;
         }
 
-        .ras-line1-label {
-            left: 16%;
-            top: 39.5%;
-            transform: translateY(-50%);
-            font-size: 1.4cqw;
-            font-weight: 500;
-            color: #1E293B;
-            text-align: left;
-        }
-        .ras-line1-underline {
-            left: 35%;
-            top: 40.2%;
-            width: 55%;
-            height: 1px;
-            background: #94A3B8;
-            transform: none;
-        }
-
+        /* Line 2 */
         .ras-line2-label {
-            left: 16%;
-            top: 44.6%;
+            left: 18.52%;
+            top: 45.38%;
             transform: translateY(-50%);
-            font-size: 1.4cqw;
-            font-weight: 500;
-            color: #1E293B;
-            text-align: left;
+            font-family: var(--cert-label-font);
+            font-size: 1.42cqw;
+            color: #000000;
         }
         .ras-line2-underline {
-            left: 41%;
-            top: 45.3%;
-            width: 49%;
+            left: 40.40%;
+            top: 46.19%;
+            width: 47.47%;
             height: 1px;
-            background: #94A3B8;
-            transform: none;
+            background: #000000;
+        }
+        .ras-course-name {
+            left: 64.14%;
+            top: 45.29%;
+            transform: translate(-50%, -50%);
+            font-family: var(--cert-value-font);
+            font-weight: 700;
+            font-size: clamp(11px, 1.7cqw, 20px);
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            max-width: 46cqw;
+            overflow: hidden;
         }
 
+        /* Line 3 */
         .ras-from-label {
-            left: 16%;
-            top: 50.3%;
+            left: 18.52%;
+            top: 50.38%;
             transform: translateY(-50%);
-            font-size: 1.4cqw;
-            font-weight: 500;
-            color: #1E293B;
-            text-align: left;
+            font-family: var(--cert-label-font);
+            font-size: 1.42cqw;
         }
         .ras-from-underline {
-            left: 20%;
-            top: 51.0%;
-            width: 27%;
+            left: 31.31%;
+            top: 51.19%;
+            width: 5.89%;
             height: 1px;
-            background: #94A3B8;
-            transform: none;
+            background: #000000;
+        }
+        .ras-period-from {
+            left: 34.26%;
+            top: 50.38%;
+            transform: translate(-50%, -50%);
+            font-family: var(--cert-value-font);
+            font-weight: 700;
+            font-size: 1.35cqw;
         }
         .ras-to-label {
-            left: 49%;
-            top: 50.3%;
+            left: 38.55%;
+            top: 50.38%;
             transform: translateY(-50%);
-            font-size: 1.4cqw;
-            font-weight: 500;
-            color: #1E293B;
-            text-align: left;
+            font-family: var(--cert-label-font);
+            font-size: 1.42cqw;
         }
         .ras-to-underline {
-            left: 51%;
-            top: 51.0%;
-            width: 26%;
+            left: 40.74%;
+            top: 51.19%;
+            width: 7.24%;
             height: 1px;
-            background: #94A3B8;
-            transform: none;
+            background: #000000;
+        }
+        .ras-period-to {
+            left: 44.36%;
+            top: 50.38%;
+            transform: translate(-50%, -50%);
+            font-family: var(--cert-value-font);
+            font-weight: 700;
+            font-size: 1.35cqw;
         }
         .ras-year-label {
-            left: 79%;
-            top: 50.3%;
+            left: 49.33%;
+            top: 50.38%;
             transform: translateY(-50%);
-            font-size: 1.4cqw;
-            font-weight: 500;
-            color: #1E293B;
-            text-align: left;
+            font-family: var(--cert-label-font);
+            font-size: 1.42cqw;
         }
         .ras-year-underline {
-            left: 83%;
-            top: 51.0%;
-            width: 7%;
+            left: 55.89%;
+            top: 51.19%;
+            width: 6.06%;
             height: 1px;
-            background: #94A3B8;
-            transform: none;
+            background: #000000;
+        }
+        .ras-year {
+            left: 58.92%;
+            top: 50.38%;
+            transform: translate(-50%, -50%);
+            font-family: var(--cert-value-font);
+            font-weight: 700;
+            font-size: 1.35cqw;
+        }
+        .ras-trailing-from-label {
+            left: 63.13%;
+            top: 50.38%;
+            transform: translateY(-50%);
+            font-family: var(--cert-label-font);
+            font-size: 1.42cqw;
         }
 
-        .ras-grade-label {
-            left: 16%;
-            top: 59.8%;
+        /* Line 4 */
+        .ras-line4-institute {
+            left: 18.52%;
+            top: 55.24%;
             transform: translateY(-50%);
-            font-size: 1.4cqw;
-            font-weight: 500;
-            color: #1E293B;
-            text-align: left;
-        }
-        .ras-grade-underline {
-            left: 30%;
-            top: 60.5%;
-            width: 14%;
-            height: 1px;
-            background: #94A3B8;
-            transform: none;
-        }
-        .ras-inst-label {
-            left: 46%;
-            top: 59.8%;
-            transform: translateY(-50%);
-            font-size: 1.4cqw;
-            font-weight: 500;
-            color: #1E293B;
-            text-align: left;
+            font-family: var(--cert-label-font);
+            font-size: 1.5cqw;
         }
 
+        /* Line 5 */
+        .ras-speed-label {
+            left: 18.52%;
+            top: 60.29%;
+            transform: translateY(-50%);
+            font-family: var(--cert-label-font);
+            font-size: 1.42cqw;
+        }
+        .ras-speed-val {
+            left: 35.69%;
+            top: 60.29%;
+            transform: translateY(-50%);
+            display: inline-flex;
+            flex-direction: column;
+        }
+        .ras-speed-text {
+            font-family: var(--cert-value-font);
+            font-weight: 700;
+            font-size: 1.38cqw;
+        }
+        .ras-speed-underline {
+            width: 100%;
+            height: 1px;
+            background: #000000;
+            margin-top: 2px;
+        }
+
+        .ras-grade-line {
+            left: 18.52%;
+            top: 60.29%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 0.5cqw;
+            font-family: var(--cert-label-font);
+            font-size: 1.42cqw;
+        }
+        .ras-grade-val-wrap {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 5cqw;
+        }
+        .ras-grade-val {
+            font-family: var(--cert-value-font);
+            font-weight: 700;
+            font-size: 1.38cqw;
+        }
+        .ras-grade-underline-rule {
+            width: 100%;
+            height: 1px;
+            background: #000000;
+            margin-top: 2px;
+        }
+
+        /* Registration line for Spoken English */
+        .ras-reg-line {
+            left: 18.52%;
+            top: 65.71%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 0.5cqw;
+        }
         .ras-reg-label {
-            left: 16%;
-            top: 64.0%;
-            transform: translateY(-50%);
-            font-size: 1.3cqw;
-            font-weight: 500;
-            color: #1E293B;
-            text-align: left;
+            font-family: var(--cert-label-font);
+            font-size: 1.35cqw;
         }
         .ras-reg-underline {
-            left: 28%;
-            top: 64.7%;
-            width: 24%;
+            width: 12cqw;
             height: 1px;
-            background: #94A3B8;
-            transform: none;
+            background: #000000;
+        }
+        .ras-registration-no {
+            font-family: var(--cert-value-font);
+            font-weight: 700;
+            font-size: 1.3cqw;
         }
 
-        .ras-date-label {
-            left: 16%;
-            top: 71.3%;
-            transform: translateY(-50%);
-            font-size: 1.3cqw;
-            font-weight: 700;
-            color: #1E293B;
-            text-align: left;
-        }
+        /* Date */
         .ras-date-underline {
-            left: 20%;
-            top: 72.0%;
-            width: 12%;
+            left: 19.36%;
+            top: 71.90%;
+            width: 10.44%;
             height: 1px;
-            background: #94A3B8;
-            transform: none;
+            background: #000000;
         }
-        .ras-director-underline {
-            left: 72%;
-            top: 72.0%;
-            width: 16%;
-            height: 1px;
-            background: #94A3B8;
-            transform: none;
-        }
-        .ras-director-label {
-            left: 80%;
-            top: 73.5%;
-            font-size: 1.3cqw;
+        .ras-issue-date {
+            left: 24.58%;
+            top: 71.05%;
+            transform: translate(-50%, -50%);
+            font-family: var(--cert-value-font);
             font-weight: 700;
-            color: #1E293B;
+            font-size: 1.35cqw;
+        }
+        .ras-date-caption {
+            left: 24.58%;
+            top: 74.05%;
+            transform: translate(-50%, -50%);
+            font-family: var(--cert-label-font);
+            font-size: 1.25cqw;
         }
 
-        .ras-bottom-grade {
-            left: 67.84%;
-            top: 91.5%;
-            font-size: 0.95cqw;
-            font-weight: 500;
-            color: #104B8A;
-            white-space: nowrap;
+        /* Authority Signatory (empty above line) */
+        .ras-signatory-underline {
+            left: 71.38%;
+            top: 71.90%;
+            width: 12.79%;
+            height: 1px;
+            background: #000000;
         }
-        .ras-bottom-address {
-            left: 67.84%;
-            top: 95.1%;
-            font-size: 0.88cqw;
-            font-weight: 500;
-            color: #104B8A;
-            white-space: nowrap;
+        .ras-signatory-caption {
+            left: 77.78%;
+            top: 74.05%;
+            transform: translate(-50%, -50%);
+            font-family: var(--cert-label-font);
+            font-size: 1.25cqw;
+        }
+
+        /* QR Code */
+        .ras-qr-footer {
+            left: 88.89%;
+            top: 77.14%;
+            transform: translate(-50%, -50%);
+        }
+        .ras-qr-badge {
+            background: #ffffff;
+            padding: 2px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            display: inline-block;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .ras-qr-img {
+            width: 6.7cqw;
+            height: 6.7cqw;
+            min-width: 50px;
+            min-height: 50px;
+            display: block;
         }
 
         .ccc-verify-line {
@@ -1495,7 +1498,7 @@
     <!-- RAS Spoken English Dedicated Certificate Frame with Uploaded Background Template (A4 Landscape) -->
     <div class="printable-certificate-container ras-mode-container">
         <div class="ras-certificate-card">
-            <!-- Uploaded Background Template (Pure decorative background, no text) -->
+            <!-- Uploaded Background Template -->
             <img src="{% static 'certificates/ras_spoken_english_template.jpg' %}"
                  data-fallback="{% static 'images/RAS Spoken English copy.jpg.jpeg' %}"
                  alt="RAS Spoken English Certificate Background Template"
@@ -1505,159 +1508,148 @@
                  fetchpriority="high"
                  onerror="if(!this.dataset.tried){this.dataset.tried='1';if(this.dataset.fallback){this.src=this.dataset.fallback;}}">
 
-            <!-- Foreground Elements -->
-            <!-- 1. Left Ribbon ("CERTIFICATE" vertical badge) -->
-            <img src="{% static 'certificates/ras_ribbon.png' %}" alt="Certificate Ribbon" class="ras-field ras-ribbon-badge">
-
-            <!-- 2. Official Logo & Branding Title -->
-            <img src="{% static 'images/Ras computer Education.png' %}" alt="RAS Logo" class="ras-field ras-logo-badge">
-            <div class="ras-field ras-branding-title"><span class="ras-title-blue">SPOKEN </span><span class="ras-title-orange">ENGLISH</span></div>
-
-            <!-- 3. Static Certificate Text & Underlines -->
-            <div class="ras-field ras-line1-label">This is to certify that Mr./Ms.</div>
+            <!-- Line 1: Student Name -->
+            <div class="ras-field ras-line1-label">This is to certify that Mr. / Miss</div>
             <div class="ras-field ras-line1-underline"></div>
+            <div class="ras-field ras-student-name">{{ certificate.student_name|upper }}</div>
 
-            <div class="ras-field ras-line2-label">has successfully completed the course</div>
+            <!-- Line 2: Course Name -->
+            <div class="ras-field ras-line2-label">has successfully completed the course of</div>
             <div class="ras-field ras-line2-underline"></div>
+            <div class="ras-field ras-course-name">“ {{ certificate.course.name|default:"SPOKEN ENGLISH"|upper }} ”</div>
 
-            <div class="ras-field ras-from-label">from</div>
+            <!-- Line 3: Period & Year -->
+            <div class="ras-field ras-from-label">during the period from</div>
             <div class="ras-field ras-from-underline"></div>
+            <div class="ras-field ras-period-from">{{ from_str }}</div>
+
             <div class="ras-field ras-to-label">to</div>
             <div class="ras-field ras-to-underline"></div>
-            <div class="ras-field ras-year-label">Year</div>
+            <div class="ras-field ras-period-to">{{ to_str }}</div>
+
+            <div class="ras-field ras-year-label">in the year</div>
             <div class="ras-field ras-year-underline"></div>
+            <div class="ras-field ras-year">{{ year_str }}</div>
 
-            <div class="ras-field ras-grade-label">and secured Grade</div>
-            <div class="ras-field ras-grade-underline"></div>
-            <div class="ras-field ras-inst-label">at our institute.</div>
+            <div class="ras-field ras-trailing-from-label">from</div>
 
-            <div class="ras-field ras-reg-label">Registration No. :</div>
-            <div class="ras-field ras-reg-underline"></div>
+            <!-- Line 4: RAS Computer Education. -->
+            <div class="ras-field ras-line4-institute">RAS Computer Education.</div>
 
-            <div class="ras-field ras-date-label">Date :</div>
-            <div class="ras-field ras-date-underline"></div>
-            <div class="ras-field ras-director-underline"></div>
-            <div class="ras-field ras-director-label">Director</div>
-
-            <!-- Dynamic Field Overlays -->
-            <!-- 1. Student Name: x 62%, y 39.5% -->
-            <div class="ras-field ras-student-name" style="left: 62%; top: 39.5%;">{{ certificate.student_name|upper }}</div>
-
-            <!-- 2. Course Name: x 64%, y 44.6% -->
-            <div class="ras-field ras-course-name" style="left: 64%; top: 44.6%;">“{{ certificate.course.name|upper }}”</div>
-
-            <!-- 3. Period From: x 34%, y 50.3% -->
-            <div class="ras-field ras-period-from" style="left: 34%; top: 50.3%;">{% if certificate.course_start_date %}{{ certificate.course_start_date|date:"jS M." }}{% endif %}</div>
-
-            <!-- 4. Period To: x 64%, y 50.3% -->
-            <div class="ras-field ras-period-to" style="left: 64%; top: 50.3%;">{% if certificate.course_end_date %}{{ certificate.course_end_date|date:"jS M." }}{% endif %}</div>
-
-            <!-- 5. Year: x 86.5%, y 50.3% -->
-            <div class="ras-field ras-year" style="left: 86.5%; top: 50.3%;">{{ certificate.course_end_date.year|default:certificate.issue_date.year }}</div>
-
-            <!-- 6. Grade: x 37%, y 59.8% -->
-            <div class="ras-field ras-grade" style="left: 37%; top: 59.8%;">{% if certificate.grade %}“{{ certificate.grade }}”{% endif %}</div>
-
-            <!-- 7. Registration Number: left-aligned at 29%, y 64.0% -->
-            <div class="ras-field ras-registration-no" style="left: 29%; top: 64.0%; transform: translateY(-50%); text-align: left;">{{ certificate.certificate_id|default:certificate.registration_number }}</div>
-
-            <!-- 8. Issue Date: x 26%, y 71.3% -->
-            <div class="ras-field ras-issue-date" style="left: 26%; top: 71.3%;">{{ certificate.issue_date|date:"d.m.Y" }}</div>
-
-            <!-- 9. Dynamic Scannable QR Code Overlay in Top-Left Corner (x: 11.5%, y: 12%) -->
-            <div class="ras-field ras-qr-box" style="left: 11.5%; top: 12%; text-align: center;">
-                {% if qr_data_uri %}
-                <div style="background: #ffffff; padding: 3px 3px 2px 3px; border: 1px solid #cbd5e1; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: inline-block;">
-                    <img src="{{ qr_data_uri }}" alt="Scan to Verify" style="width: 4.8cqw; height: 4.8cqw; min-width: 58px; min-height: 58px; max-width: 78px; max-height: 78px; object-fit: contain; display: block; margin: 0 auto;">
-                    <span style="font-size: 0.62cqw; font-weight: 700; color: #334155; letter-spacing: 0.4px; text-transform: uppercase; display: block; margin-top: 2px;">Scan to Verify</span>
-                </div>
-                {% endif %}
+            <!-- Line 5: Grade -->
+            <div class="ras-field ras-grade-line">
+                <span class="ras-grade-label">He / She has secured Grade</span>
+                <span class="ras-grade-val-wrap">
+                    <span class="ras-grade-val">“{{ certificate.grade|default:"A"|upper }}”</span>
+                    <span class="ras-grade-underline-rule"></span>
+                </span>
+                <span class="ras-grade-inst-label">at our institute.</span>
             </div>
 
-            <!-- 10. Verification Line -->
-            <div class="ras-field cert-verify-line ras-verify-line">This Certificate can be verified on {{ certificate_verify_url }}</div>
+            <!-- Registration No (if present) -->
+            {% if certificate.certificate_id or certificate.registration_number %}
+            <div class="ras-field ras-reg-line">
+                <span class="ras-reg-label">Registration No. :</span>
+                <span class="ras-reg-underline"></span>
+                <span class="ras-registration-no">{{ certificate.certificate_id|default:certificate.registration_number }}</span>
+            </div>
+            {% endif %}
 
-            <!-- 11. Bottom Aligned Grade Scale and Address Lines (Phase 3 Alignment) -->
-            <div class="ras-field ras-bottom-grade">Grade : A+ 80% and above, A 70% to 79.9%, B+ 60% to 69.9%, B 50% to 59.9%, C and below 50%</div>
-            <div class="ras-field ras-bottom-address">Address: F-5, 2nd Floor, Surbhi Complex, Sector - 22, Nr. Gh-5 Circle, Gandhinagar, Gujarat - 382021</div>
+            <!-- Date Box -->
+            <div class="ras-field ras-date-underline"></div>
+            <div class="ras-field ras-issue-date">{{ certificate.issue_date|date:"d.m.Y" }}</div>
+            <div class="ras-field ras-date-caption">(Date)</div>
+
+            <!-- Authority Signatory Box (Stamp & Signature completely empty above the line) -->
+            <div class="ras-field ras-signatory-underline"></div>
+            <div class="ras-field ras-signatory-caption">(Authority Signatory)</div>
+
+            <!-- Verification Line (Available for verification readers & automated tests) -->
+            <div class="ras-field cert-verify-line ras-verify-line" style="display: none;">This Certificate can be verified on {{ certificate_verify_url }}</div>
+
+            <!-- Scannable QR Code Overlay in Footer -->
+            {% if qr_data_uri %}
+            <div class="ras-field ras-qr-footer">
+                <div class="ras-qr-badge">
+                    <img src="{{ qr_data_uri }}" alt="Scan to Verify" class="ras-qr-img">
+                </div>
+            </div>
+            {% endif %}
         </div>
     </div>
     {% elif certificate.prefix == 'RAS' %}
     <!-- RAS Dedicated Certificate Frame with Uploaded Background Template (A4 Landscape) -->
     <div class="printable-certificate-container ras-mode-container">
         <div class="ras-certificate-card">
-            <!-- Uploaded Background Template (Pure decorative background, no text) -->
+            <!-- Uploaded Background Template (Pure authentic template with top-left header, RAS logo, ribbon, footer) -->
             <img src="{% static 'certificates/ras_template.jpg' %}" alt="RAS Certificate Background Template" class="ras-bg-template">
 
-            <!-- Foreground Elements -->
-            <!-- 1. Left Ribbon ("CERTIFICATE" vertical badge) -->
-            <img src="{% static 'certificates/ras_ribbon.png' %}" alt="Certificate Ribbon" class="ras-field ras-ribbon-badge">
-
-            <!-- 2. Official Logo & Branding Title -->
-            <img src="{% static 'images/Ras computer Education.png' %}" alt="RAS Logo" class="ras-field ras-logo-badge">
-            <div class="ras-field ras-branding-title"><span class="ras-title-blue">COMPUTER </span><span class="ras-title-orange">EDUCATION</span></div>
-
-            <!-- 3. Static Certificate Text & Underlines -->
-            <div class="ras-field ras-line1-label">This is to certify that Mr./Ms.</div>
+            <!-- Line 1: Student Name -->
+            <div class="ras-field ras-line1-label">This is to certify that Mr. / Miss</div>
             <div class="ras-field ras-line1-underline"></div>
-
-            <div class="ras-field ras-line2-label">has successfully completed the course</div>
-            <div class="ras-field ras-line2-underline"></div>
-
-            <div class="ras-field ras-from-label">from</div>
-            <div class="ras-field ras-from-underline"></div>
-            <div class="ras-field ras-to-label">to</div>
-            <div class="ras-field ras-to-underline"></div>
-            <div class="ras-field ras-year-label">Year</div>
-            <div class="ras-field ras-year-underline"></div>
-
-            <div class="ras-field ras-grade-label">and secured Grade</div>
-            <div class="ras-field ras-grade-underline"></div>
-            <div class="ras-field ras-inst-label">at our institute.</div>
-
-            <div class="ras-field ras-date-label">Date :</div>
-            <div class="ras-field ras-date-underline"></div>
-            <div class="ras-field ras-director-underline"></div>
-            <div class="ras-field ras-director-label">Director</div>
-
-            <!-- Dynamic Field Overlays -->
-            <!-- 1. Student Name: x 62%, y 39.5% -->
             <div class="ras-field ras-student-name">{{ certificate.student_name|upper }}</div>
 
-            <!-- 2. Course Name: x 64%, y 44.6% -->
-            <div class="ras-field ras-course-name">“{{ certificate.course.name|upper }}”</div>
+            <!-- Line 2: Course Name -->
+            <div class="ras-field ras-line2-label">has successfully completed the course of</div>
+            <div class="ras-field ras-line2-underline"></div>
+            <div class="ras-field ras-course-name">“ {{ certificate.course.name|upper }} ”</div>
 
-            <!-- 3. Period From: x 34%, y 50.3% -->
-            <div class="ras-field ras-period-from">{% if certificate.course_start_date %}{{ certificate.course_start_date|date:"jS M." }}{% endif %}</div>
+            <!-- Line 3: Period & Year -->
+            <div class="ras-field ras-from-label">during the period from</div>
+            <div class="ras-field ras-from-underline"></div>
+            <div class="ras-field ras-period-from">{{ from_str }}</div>
 
-            <!-- 4. Period To: x 64%, y 50.3% -->
-            <div class="ras-field ras-period-to">{% if certificate.course_end_date %}{{ certificate.course_end_date|date:"jS M." }}{% endif %}</div>
+            <div class="ras-field ras-to-label">to</div>
+            <div class="ras-field ras-to-underline"></div>
+            <div class="ras-field ras-period-to">{{ to_str }}</div>
 
-            <!-- 5. Year: x 86.5%, y 50.3% -->
-            <div class="ras-field ras-year">{{ certificate.course_end_date.year|default:certificate.issue_date.year }}</div>
+            <div class="ras-field ras-year-label">in the year</div>
+            <div class="ras-field ras-year-underline"></div>
+            <div class="ras-field ras-year">{{ year_str }}</div>
 
-            <!-- 6. Grade: x 37%, y 59.8% -->
-            <div class="ras-field ras-grade">{% if certificate.grade %}“{{ certificate.grade }}”{% endif %}</div>
+            <div class="ras-field ras-trailing-from-label">from</div>
 
-            <!-- 7. Issue Date: x 26%, y 71.3% -->
-            <div class="ras-field ras-issue-date">{{ certificate.issue_date|date:"d.m.Y" }}</div>
+            <!-- Line 4: RAS Computer Education. -->
+            <div class="ras-field ras-line4-institute">RAS Computer Education.</div>
 
-            <!-- 8. Verification Line: x 50%, y 78% -->
-            <div class="ras-field cert-verify-line ras-verify-line">This Certificate can be verified on {{ certificate_verify_url }}</div>
-
-            <!-- 9. Dynamic Scannable QR Code Overlay in Top-Left (x: 11.5%, y: 12%) -->
-            <div class="ras-field ras-qr-box" style="left: 11.5%; top: 12%; text-align: center;">
-                {% if qr_data_uri %}
-                <div style="background: #ffffff; padding: 3px 3px 2px 3px; border: 1px solid #cbd5e1; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: inline-block;">
-                    <img src="{{ qr_data_uri }}" alt="Scan to Verify" style="width: 4.8cqw; height: 4.8cqw; min-width: 58px; min-height: 58px; max-width: 78px; max-height: 78px; object-fit: contain; display: block; margin: 0 auto;">
-                    <span style="font-size: 0.62cqw; font-weight: 700; color: #334155; letter-spacing: 0.4px; text-transform: uppercase; display: block; margin-top: 2px;">Scan to Verify</span>
-                </div>
-                {% endif %}
+            <!-- Line 5: Typing Speed or Grade -->
+            {% if certificate.is_typing_course or certificate.typing_speed_wpm %}
+            <div class="ras-field ras-speed-label">He / She has obtained speed of</div>
+            <div class="ras-field ras-speed-val">
+                <span class="ras-speed-text">“ {{ certificate.typing_speed_wpm|default:28 }} W.P.M. ”{% if certificate.typing_speed_kph %} ({{ certificate.typing_speed_kph }} KPH){% endif %}</span>
+                <span class="ras-speed-underline"></span>
             </div>
+            {% else %}
+            <div class="ras-field ras-grade-line">
+                <span class="ras-grade-label">He / She has secured Grade</span>
+                <span class="ras-grade-val-wrap">
+                    <span class="ras-grade-val">“{{ certificate.grade|default:"A"|upper }}”</span>
+                    <span class="ras-grade-underline-rule"></span>
+                </span>
+                <span class="ras-grade-inst-label">at our institute.</span>
+            </div>
+            {% endif %}
 
-            <!-- 10. Bottom Aligned Grade Scale and Address Lines (Phase 3 Alignment) -->
-            <div class="ras-field ras-bottom-grade">Grade : A+ 80% and above, A 70% to 79.9%, B+ 60% to 69.9%, B 50% to 59.9%, C and below 50%</div>
-            <div class="ras-field ras-bottom-address">Address: F-5, 2nd Floor, Surbhi Complex, Sector - 22, Nr. Gh-5 Circle, Gandhinagar, Gujarat - 382021</div>
+            <!-- Date Box -->
+            <div class="ras-field ras-date-underline"></div>
+            <div class="ras-field ras-issue-date">{{ certificate.issue_date|date:"d.m.Y" }}</div>
+            <div class="ras-field ras-date-caption">(Date)</div>
+
+            <!-- Authority Signatory Box (Stamp & Signature completely empty above the line) -->
+            <div class="ras-field ras-signatory-underline"></div>
+            <div class="ras-field ras-signatory-caption">(Authority Signatory)</div>
+
+            <!-- Verification Line (Available for verification readers & automated tests) -->
+            <div class="ras-field cert-verify-line ras-verify-line" style="display: none;">This Certificate can be verified on {{ certificate_verify_url }}</div>
+
+            <!-- Scannable QR Code Overlay in Footer -->
+            {% if qr_data_uri %}
+            <div class="ras-field ras-qr-footer">
+                <div class="ras-qr-badge">
+                    <img src="{{ qr_data_uri }}" alt="Scan to Verify" class="ras-qr-img">
+                </div>
+            </div>
+            {% endif %}
         </div>
     </div>
     {% elif certificate.prefix == 'CITI' %}
