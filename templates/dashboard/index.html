@@ -175,6 +175,7 @@
                         <td>{{ cert.issue_date|date:"Y-m-d" }}</td>
                         <td>
                             <a href="{% url 'dashboard:edit_certificate' cert.id %}" class="btn btn-outline-dark btn-sm">Edit</a>
+                            <a href="{% url 'dashboard:delete_certificate' cert.id %}" class="btn btn-danger btn-sm" onclick="return confirmAction(event, 'Are you sure you want to permanently delete certificate {{ cert.certificate_id }} for {{ cert.student_name }}? The certificate ID will become available for reuse.', { title: 'Confirm Certificate Deletion', icon: '🗑️', confirmText: 'Yes, Delete', confirmClass: 'btn btn-danger btn-sm' });">Delete</a>
                         </td>
                     </tr>
                     {% endfor %}

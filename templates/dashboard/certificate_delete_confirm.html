@@ -1,0 +1,23 @@
+{% extends 'dashboard/admin_base.html' %}
+
+{% block title %}Confirm Certificate Deletion | Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-card" style="border-top: 5px solid var(--error);">
+        <h1 style="font-size: 1.5rem; color: var(--error); margin-bottom: 1rem;">Confirm Certificate Deletion</h1>
+        <p style="color: var(--gray-700); margin-bottom: 1.5rem; line-height: 1.6;">
+            Are you sure you want to permanently delete certificate <strong>"{{ cert.certificate_id }}"</strong> issued to <strong>"{{ cert.student_name }}"</strong> for course <em>{{ cert.course.name }}</em>?
+            Once deleted, this certificate will be completely removed from the system, and its Certificate ID (<strong>{{ cert.certificate_id }}</strong>) will become available for reuse when issuing another certificate.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-danger" style="flex: 1;">Yes, Delete Certificate</button>
+                <a href="{% url 'dashboard:manage_certificates' %}" class="btn btn-outline-dark">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

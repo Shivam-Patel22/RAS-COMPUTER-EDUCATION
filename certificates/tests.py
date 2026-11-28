@@ -339,8 +339,40 @@ class CertificatesTestCase(TestCase):
         with zipfile.ZipFile(zip_data, 'r') as zf:
             namelist = zf.namelist()
             self.assertEqual(len(namelist), 2)
-            self.assertIn('Shivampatel-Python-Web-Development.pdf', namelist)
-            self.assertIn('Aaravmehta-Python-Web-Development.pdf', namelist)
+            self.assertIn('Shivam_Patel_CERT-ZIP-01_Certificate.pdf', namelist)
+            self.assertIn('Aarav_Mehta_CERT-ZIP-02_Certificate.pdf', namelist)
+
+    def test_download_certificates_zip_includes_marksheets_for_eligible_certs(self):
+        """Test that Download All includes both Certificate and Marksheet for eligible certificates."""
+        import zipfile
+        import io
+
+        self.client.login(username='certadmin', password='adminpassword123')
+
+        citi_course = Course.objects.create(
+            name="Certificate Course on Computer Concepts (CCC)",
+            category="basic",
+            description="CCC Course",
+            duration="3 Months"
+        )
+        cert_citi = Certificate.objects.create(
+            certificate_id='CITI-2026-10-KS-100000',
+            student_name='Kavita Shah',
+            course=citi_course,
+            theory_marks=40,
+            practical_marks=45,
+            issue_date=date(2026, 8, 8)
+        )
+
+        url = reverse('dashboard:download_certificates_zip')
+        response = self.client.get(url, {'start_date': '2026-08-08', 'end_date': '2026-08-08'})
+        self.assertEqual(response.status_code, 200)
+
+        zip_data = io.BytesIO(response.content)
+        with zipfile.ZipFile(zip_data, 'r') as zf:
+            namelist = zf.namelist()
+            self.assertIn('Kavita_Shah_CITI-2026-10-KS-100000_Certificate.pdf', namelist)
+            self.assertIn('Kavita_Shah_CITI-2026-10-KS-100000_Marksheet.pdf', namelist)
 
     def test_download_certificates_zip_duplicate_filenames(self):
         """Test safe duplicate filename handling in ZIP archive."""
@@ -371,8 +403,8 @@ class CertificatesTestCase(TestCase):
         with zipfile.ZipFile(zip_data, 'r') as zf:
             namelist = zf.namelist()
             self.assertEqual(len(namelist), 2)
-            self.assertIn('Shivampatel-Python-Web-Development.pdf', namelist)
-            self.assertIn('Shivampatel-Python-Web-Development-2.pdf', namelist)
+            self.assertIn('Shivam_Patel_CERT-DUP-01_Certificate.pdf', namelist)
+            self.assertIn('Shivam_Patel_CERT-DUP-02_Certificate.pdf', namelist)
 
     def test_download_certificates_zip_invalid_date_range(self):
         """Test start date > end date validation."""

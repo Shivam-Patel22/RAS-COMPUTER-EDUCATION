@@ -1742,6 +1742,81 @@ class FilenameDeduplicator:
             return f"{base_name}-{count + 1}.pdf"
 
 
+def sanitize_bulk_filename_part(text, default="Unknown"):
+    """
+    Sanitizes string for filenames: preserves alphanumeric, hyphen, underscore.
+    Replaces whitespace, dots, and special characters with underscores.
+    """
+    if not text:
+        return default
+    cleaned = re.sub(r'[^a-zA-Z0-9_-]+', '_', str(text).strip()).strip('_')
+    return cleaned or default
+
+
+def build_bulk_certificate_filename(student_name, certificate_id):
+    """
+    Builds the standardized certificate filename:
+    StudentName_CertificateID_Certificate.pdf
+    """
+    clean_name = sanitize_bulk_filename_part(student_name, default='Student')
+    clean_id = sanitize_bulk_filename_part(certificate_id, default='Certificate')
+    return f"{clean_name}_{clean_id}_Certificate.pdf"
+
+
+def build_bulk_marksheet_filename(student_name, certificate_id):
+    """
+    Builds the standardized marksheet filename:
+    StudentName_CertificateID_Marksheet.pdf
+    """
+    clean_name = sanitize_bulk_filename_part(student_name, default='Student')
+    clean_id = sanitize_bulk_filename_part(certificate_id, default='Marksheet')
+    return f"{clean_name}_{clean_id}_Marksheet.pdf"
+
+
+def is_certificate_marksheet_eligible(cert):
+    """
+    Determines if an issued certificate is eligible for a corresponding marksheet.
+    Eligible:
+    - CITI certificates (prefix == 'CITI')
+    - CCC course certificates (is_ccc == True)
+    - Any certificate with theory or practical marks recorded
+    """
+    if not cert:
+        return False
+    if getattr(cert, 'prefix', '') == 'CITI':
+        return True
+    if getattr(cert, 'is_ccc', False):
+        return True
+    if getattr(cert, 'theory_marks', None) is not None or getattr(cert, 'practical_marks', None) is not None:
+        return True
+    return False
+
+
+class BulkZipFilenameDeduplicator:
+    """
+    Tracks duplicate filenames and appends incremental counters
+    while preserving _Certificate.pdf and _Marksheet.pdf suffix contracts.
+    """
+    def __init__(self):
+        self.seen_names = {}
+
+    def get_unique_filename(self, filename):
+        lower_name = filename.lower()
+        count = self.seen_names.get(lower_name, 0)
+        self.seen_names[lower_name] = count + 1
+        if count == 0:
+            return filename
+
+        stem = filename[:-4] if filename.lower().endswith('.pdf') else filename
+        if stem.endswith('_Certificate'):
+            base = stem[:-12]
+            return f"{base}_{count + 1}_Certificate.pdf"
+        elif stem.endswith('_Marksheet'):
+            base = stem[:-10]
+            return f"{base}_{count + 1}_Marksheet.pdf"
+        return f"{stem}_{count + 1}.pdf"
+
+
 def parse_date_input(date_str):
     """
     Flexibly parses date input strings in common formats (YYYY-MM-DD, DD/MM/YYYY, MM/DD/YYYY, DD-MM-YYYY).

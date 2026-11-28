@@ -217,7 +217,7 @@ class CourseDescriptionAndDetailsTestCase(TestCase):
         res = self.client.get(reverse('courses:course_detail', args=[self.c_course.id]))
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, "C Programming")
-        self.assertContains(res, "₹8500")
+        self.assertNotContains(res, "Course Fee:")
         self.assertContains(res, "Course Syllabus")
         self.assertContains(res, "Module 1: Introduction to C Programming")
         self.assertContains(res, "printf()")
@@ -236,7 +236,7 @@ class CourseDescriptionAndDetailsTestCase(TestCase):
         self.assertIn('preview_description', sub)
         self.assertNotIn('## Course Syllabus', sub['preview_description'])
         self.assertIn('## Course Syllabus', sub['description'])
-        self.assertEqual(sub['fee'], '₹8,500')
+        self.assertNotIn('fee', sub)
 
 
 

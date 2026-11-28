@@ -127,10 +127,6 @@
                     <span class="highlight-label">⏱️ Duration / Track</span>
                     <span class="highlight-value" id="modal-duration">Flexible</span>
                 </div>
-                <div class="highlight-box" id="modal-fee-box" style="display: none;">
-                    <span class="highlight-label">💰 Course Fee</span>
-                    <span class="highlight-value" id="modal-fee" style="color: var(--primary);">₹0</span>
-                </div>
                 <div class="highlight-box">
                     <span class="highlight-label">💻 Training Mode</span>
                     <span class="highlight-value">Hands-on Practical</span>
@@ -206,8 +202,6 @@ const modalBackdrop = document.getElementById('course-detail-modal');
 const modalTitle = document.getElementById('modal-course-title');
 const modalBadge = document.getElementById('modal-category-badge');
 const modalDuration = document.getElementById('modal-duration');
-const modalFeeBox = document.getElementById('modal-fee-box');
-const modalFee = document.getElementById('modal-fee');
 const modalDesc = document.getElementById('modal-description');
 const modalInquiryBtn = document.getElementById('modal-inquiry-btn');
 const modalCoursePageLink = document.getElementById('modal-course-page-link');
@@ -529,16 +523,6 @@ function openCourseDetailModal(courseTitle, categoryName, duration, description,
     modalTitle.textContent = courseTitle;
     modalBadge.textContent = categoryName;
     modalDuration.textContent = duration || "Standard Track";
-
-    // Course Fee display
-    if (modalFeeBox && modalFee) {
-        if (fee) {
-            modalFee.textContent = fee;
-            modalFeeBox.style.display = 'flex';
-        } else {
-            modalFeeBox.style.display = 'none';
-        }
-    }
 
     // Direct Course Page Link
     if (modalCoursePageLink) {

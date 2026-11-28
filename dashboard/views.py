@@ -42,7 +42,11 @@ from certificates.utils import (
     generate_citi_marksheet_pdf,
     get_certificate_verify_url,
     build_safe_certificate_filename,
+    build_bulk_certificate_filename,
+    build_bulk_marksheet_filename,
+    is_certificate_marksheet_eligible,
     FilenameDeduplicator,
+    BulkZipFilenameDeduplicator,
     OFFICIAL_INSTITUTE_ADDRESS,
     OFFICIAL_INSTITUTE_PIN,
     parse_date_input,
@@ -637,18 +641,34 @@ def download_certificates_zip(request):
     temp_zip_path = temp_zip.name
     temp_zip.close()
 
-    dedup = FilenameDeduplicator()
+    dedup = BulkZipFilenameDeduplicator()
 
     with zipfile.ZipFile(temp_zip_path, 'w', zipfile.ZIP_DEFLATED) as zip_file:
         for cert in certificates:
+            student_name = cert.student_name or 'Student'
+            cert_id = cert.certificate_id or f"CERT-{cert.id}"
+
+            # 1. Issued Certificate PDF
             try:
                 pdf_bytes = generate_certificate_pdf(cert)
-                student_name = cert.student_name or 'Student'
-                course_name = cert.course.name if cert.course else 'Course'
-                filename = dedup.get_unique_filename(student_name, course_name)
-                zip_file.writestr(filename, pdf_bytes)
+                cert_filename = dedup.get_unique_filename(
+                    build_bulk_certificate_filename(student_name, cert_id)
+                )
+                zip_file.writestr(cert_filename, pdf_bytes)
             except Exception as e:
-                logger.error(f"Error generating PDF for certificate {cert.certificate_id}: {e}")
+                logger.error(f"Error generating PDF for certificate {cert_id}: {e}")
+
+            # 2. Certificate Marksheet PDF (for eligible certificates)
+            if is_certificate_marksheet_eligible(cert):
+                try:
+                    marksheet_bytes = generate_citi_marksheet_pdf(cert)
+                    if marksheet_bytes:
+                        marksheet_filename = dedup.get_unique_filename(
+                            build_bulk_marksheet_filename(student_name, cert_id)
+                        )
+                        zip_file.writestr(marksheet_filename, marksheet_bytes)
+                except Exception as e:
+                    logger.error(f"Error generating marksheet PDF for certificate {cert_id}: {e}")
 
     response = TempFileResponse(temp_zip_path, content_type='application/zip')
     response['Content-Disposition'] = f'attachment; filename="{zip_filename}"'
@@ -834,6 +854,7 @@ def add_certificate(request):
         'current_year': current_year,
     })
 
+
 @staff_required
 def edit_certificate(request, pk):
     cert = get_object_or_404(Certificate, pk=pk)
@@ -861,6 +882,43 @@ def edit_certificate(request, pk):
         'next_citi_seq': next_citi_seq,
         'current_year': current_year,
     })
+
+
+@staff_required
+def delete_certificate(request, pk):
+    """
+    Permanently deletes an issued certificate, releasing its Certificate ID
+    so it becomes immediately available for reuse without database conflicts.
+    """
+    cert = get_object_or_404(Certificate, pk=pk)
+    if request.method == 'POST':
+        cert_id = cert.certificate_id
+        student_name = cert.student_name
+
+        # Cleanly remove uploaded student photo file if it exists
+        if cert.student_photo:
+            try:
+                cert.student_photo.delete(save=False)
+            except Exception as e:
+                logger.warning(f"Error removing student photo for {cert_id}: {e}")
+
+        # Release random code registry allocations associated with this certificate_id
+        try:
+            from certificates.models import CertificateRandomCodeRegistry
+            CertificateRandomCodeRegistry.objects.filter(certificate_id__iexact=cert_id).delete()
+            parts = cert_id.split('-')
+            if len(parts) >= 5 and len(parts[4]) == 6 and parts[4].isdigit():
+                CertificateRandomCodeRegistry.objects.filter(code=parts[4]).delete()
+        except Exception as e:
+            logger.warning(f"Error releasing code registry for {cert_id}: {e}")
+
+        # Delete the certificate record
+        cert.delete()
+
+        messages.success(request, f"Certificate '{cert_id}' for {student_name} deleted successfully. The Certificate ID is now available for reuse.")
+        return redirect('dashboard:manage_certificates')
+
+    return render(request, 'dashboard/certificate_delete_confirm.html', {'cert': cert})
 
 @staff_required
 def get_next_certificate_id_api(request):

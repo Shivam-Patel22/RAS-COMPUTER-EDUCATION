@@ -23,11 +23,11 @@ class CourseCategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ('name', 'category_ref', 'duration', 'fee', 'is_featured', 'created_at')
+    list_display = ('name', 'category_ref', 'duration', 'is_featured', 'created_at')
     search_fields = ('name', 'description')
     list_filter = ('category_ref', 'is_featured', 'created_at')
     list_editable = ('category_ref', 'is_featured')
-    fields = ('name', 'category_ref', 'description', 'duration', 'fee', 'image', 'is_featured', 'slug')
+    fields = ('name', 'category_ref', 'description', 'duration', 'image', 'is_featured', 'slug')
 
 
 @admin.register(CourseOffer)

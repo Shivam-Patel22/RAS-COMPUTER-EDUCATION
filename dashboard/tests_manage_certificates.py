@@ -92,3 +92,31 @@ class ManageCertificatesTableTests(TestCase):
         self.assertIn('[data-theme="dark"] .manage-certs-table td', css)
         self.assertIn('border-bottom: 1px solid #4a4b4e;', css)
         self.assertIn('[data-theme="dark"] .manage-certs-table tr:last-child td', css)
+
+    def test_delete_certificate_get_renders_confirm(self):
+        """GET /certificates/<id>/delete/ displays confirmation page."""
+        response = self.client.get(reverse('dashboard:delete_certificate', args=[self.cert.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Confirm Certificate Deletion')
+        self.assertContains(response, self.cert.certificate_id)
+
+    def test_delete_certificate_post_deletes_and_allows_id_reuse(self):
+        """Deleting a certificate removes it and allows reusing the exact certificate ID."""
+        cert_id = self.cert.certificate_id
+        response = self.client.post(reverse('dashboard:delete_certificate', args=[self.cert.id]))
+        self.assertRedirects(response, reverse('dashboard:manage_certificates'))
+
+        # Verify certificate is gone from database
+        self.assertFalse(Certificate.objects.filter(certificate_id=cert_id).exists())
+
+        # Verify the same certificate ID can be reused immediately when issuing another certificate
+        new_cert = Certificate.objects.create(
+            certificate_id=cert_id,
+            student_name="New Student",
+            course=self.course,
+            issue_date=date(2026, 11, 1),
+            grade="A"
+        )
+        self.assertEqual(new_cert.certificate_id, cert_id)
+        self.assertTrue(Certificate.objects.filter(certificate_id=cert_id).exists())
+

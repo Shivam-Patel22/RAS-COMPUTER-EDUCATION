@@ -19,6 +19,7 @@ urlpatterns = [
     path('certificates/', views.manage_certificates, name='manage_certificates'),
     path('certificates/add/', views.add_certificate, name='add_certificate'),
     path('certificates/<int:pk>/edit/', views.edit_certificate, name='edit_certificate'),
+    path('certificates/<int:pk>/delete/', views.delete_certificate, name='delete_certificate'),
     path('certificates/<int:pk>/revoke/', views.revoke_certificate, name='revoke_certificate'),
     path('certificates/<int:pk>/verify/', views.verify_certificate, name='verify_certificate'),
     path('certificates/<int:pk>/print/', views.print_certificate, name='print_certificate'),

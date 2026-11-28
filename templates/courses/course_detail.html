@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ course.name }} Course in Gandhinagar | Syllabus, Fees &amp; Certification | RAS Computer Education{% endblock %}
+{% block title %}{{ course.name }} Course in Gandhinagar | Syllabus &amp; Certification | RAS Computer Education{% endblock %}
 {% block meta_description %}Learn {{ course.name }} in Gandhinagar with RAS Computer Education. {{ course.clean_preview_description|truncatewords:25 }} Duration: {{ course.duration }}. Practical labs and authentic certification.{% endblock %}
 
 {% block canonical_url %}{{ request.scheme }}://{{ request.get_host }}{{ course.get_absolute_url }}{% endblock %}
@@ -26,14 +26,7 @@
       },
       "educationalCredentialAwarded": "Certificate of Completion",
       "timeRequired": "{{ course.duration|escapejs }}",
-      "url": "{{ request.scheme }}://{{ request.get_host }}{{ course.get_absolute_url }}"{% if course.fee %},
-      "offers": {
-        "@type": "Offer",
-        "price": "{{ course.fee|floatformat:0 }}",
-        "priceCurrency": "INR",
-        "category": "{{ course.get_category_display|escapejs }}",
-        "availability": "https://schema.org/InStock"
-      }{% endif %}
+      "url": "{{ request.scheme }}://{{ request.get_host }}{{ course.get_absolute_url }}"
     },
     {
       "@type": "BreadcrumbList",
@@ -104,12 +97,6 @@
                         <span style="color: var(--gray-600);">Course Duration:</span>
                         <strong>{{ course.duration }}</strong>
                     </div>
-                    {% if course.fee %}
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
-                        <span style="color: var(--gray-600);">Course Fee:</span>
-                        <strong style="color: var(--primary);">₹{{ course.fee|floatformat:0 }}</strong>
-                    </div>
-                    {% endif %}
                     <div style="display: flex; justify-content: space-between;">
                         <span style="color: var(--gray-600);">Certification:</span>
                         <strong style="color: var(--success);">Included upon passing</strong>
