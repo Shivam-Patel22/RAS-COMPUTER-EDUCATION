@@ -670,15 +670,15 @@ def generate_ras_certificate_pdf(cert, request=None):
     """
     Generates a high-quality A4 landscape PDF in memory for an RAS institute certificate
     using the official RAS Computer Education template background.
-    Dynamic fields are positioned as exact percentages of page width/height:
-    - Student name: x 62%, y 39% (UPPERCASE, Bold)
-    - Course name: x 64%, y 44% (UPPERCASE, Bold, in curly quotes “...”)
-    - Period from: x 34%, y 50% (Ordinal day + abbreviated month, e.g. 15th Jun.)
-    - Period to: x 44.5%, y 50% (Ordinal day + abbreviated month, e.g. 31st Aug.)
-    - Year: x 58.5%, y 50% (4 digits, e.g. 2026)
-    - Grade: x 35%, y 59.5% (in curly quotes, e.g. “A”)
-    - Issue date: x 23.5%, y 70.5% (DD.MM.YYYY, e.g. 10.09.2026)
-    - Authority Signatory: left empty.
+    Foreground elements are rendered cleanly over the decorative background:
+    - Decorative Background (waves & watermark, no text)
+    - Ribbon badge with "CERTIFICATE"
+    - Official Logo & "COMPUTER EDUCATION" heading
+    - Static certificate lead-in text and underline rules
+    - Dynamic fields (Student Name, Course Name, Dates, Year, Grade, Issue Date)
+    - Top-left Scannable QR Code card
+    - Centered Certificate Verification Line
+    - Bottom aligned Grade scale and Address lines
     """
     import io
     import os
@@ -704,29 +704,87 @@ def generate_ras_certificate_pdf(cert, request=None):
     if template_path:
         c.drawImage(template_path, 0, 0, width=page_w, height=page_h)
 
-    # 1. Student Name (x 62%, y 39% from top)
+    # Foreground Elements
+    # 1. Left Ribbon ("CERTIFICATE" vertical badge)
+    ribbon_candidates = [
+        os.path.join(settings.BASE_DIR, 'static', 'certificates', 'ras_ribbon.png'),
+        os.path.join(settings.BASE_DIR, 'static', 'images', 'ras_ribbon.png'),
+    ]
+    for r_cand in ribbon_candidates:
+        if os.path.exists(r_cand):
+            c.drawImage(r_cand, page_w * 0.0456, page_h * (1 - 0.766), width=page_w * 0.047, height=page_h * 0.504, mask='auto')
+            break
+
+    # 2. Official Logo & Branding Title
+    logo_candidates = [
+        os.path.join(settings.BASE_DIR, 'static', 'images', 'Ras computer Education.png'),
+        os.path.join(settings.BASE_DIR, 'static', 'certificates', 'Ras computer Education.png'),
+    ]
+    for l_cand in logo_candidates:
+        if os.path.exists(l_cand):
+            c.drawImage(l_cand, page_w * 0.52, page_h * (1 - 0.285), width=page_w * 0.22, height=page_h * 0.14, mask='auto')
+            break
+
+    c.setFont('Helvetica-Bold', 14)
+    c.setFillColor(colors.HexColor('#004E8C'))
+    c.drawRightString(page_w * 0.63 - 2, page_h * (1 - 0.312), 'COMPUTER ')
+    c.setFillColor(colors.HexColor('#E65100'))
+    c.drawString(page_w * 0.63 - 2, page_h * (1 - 0.312), 'EDUCATION')
+
+    # 3. Static Lead-in Text & Underline Rules
+    c.setFillColor(colors.HexColor('#1E293B'))
+    c.setFont('Helvetica', 12)
+    c.drawString(page_w * 0.16, page_h * (1 - 0.395), 'This is to certify that Mr./Ms.')
+    c.setStrokeColor(colors.HexColor('#94A3B8'))
+    c.setLineWidth(0.8)
+    c.line(page_w * 0.35, page_h * (1 - 0.402), page_w * 0.90, page_h * (1 - 0.402))
+
+    c.drawString(page_w * 0.16, page_h * (1 - 0.446), 'has successfully completed the course')
+    c.line(page_w * 0.41, page_h * (1 - 0.453), page_w * 0.90, page_h * (1 - 0.453))
+
+    c.drawString(page_w * 0.16, page_h * (1 - 0.503), 'from')
+    c.line(page_w * 0.20, page_h * (1 - 0.510), page_w * 0.47, page_h * (1 - 0.510))
+    c.drawString(page_w * 0.49, page_h * (1 - 0.503), 'to')
+    c.line(page_w * 0.51, page_h * (1 - 0.510), page_w * 0.77, page_h * (1 - 0.510))
+    c.drawString(page_w * 0.79, page_h * (1 - 0.503), 'Year')
+    c.line(page_w * 0.83, page_h * (1 - 0.510), page_w * 0.90, page_h * (1 - 0.510))
+
+    c.drawString(page_w * 0.16, page_h * (1 - 0.598), 'and secured Grade')
+    c.line(page_w * 0.30, page_h * (1 - 0.605), page_w * 0.44, page_h * (1 - 0.605))
+    c.drawString(page_w * 0.46, page_h * (1 - 0.598), 'at our institute.')
+
+    # Date & Signatory Row
+    c.setFont('Helvetica-Bold', 11)
+    c.drawString(page_w * 0.16, page_h * (1 - 0.713), 'Date :')
+    c.line(page_w * 0.20, page_h * (1 - 0.720), page_w * 0.32, page_h * (1 - 0.720))
+
+    c.line(page_w * 0.72, page_h * (1 - 0.720), page_w * 0.88, page_h * (1 - 0.720))
+    c.drawCentredString(page_w * 0.80, page_h * (1 - 0.735), 'Director')
+
+    # 4. Dynamic Field Values
+    # Student Name (x 62%, y 39.5% from top)
     student_name = (cert.student_name or '').strip().upper()
     c.setFillColor(colors.HexColor('#000000'))
-    c.setFont('Helvetica-Bold', 18)
-    c.drawCentredString(page_w * 0.62, page_h * (1 - 0.398), student_name)
+    c.setFont('Helvetica-Bold', 16)
+    c.drawCentredString(page_w * 0.62, page_h * (1 - 0.395), student_name)
 
-    # 2. Course Name (x 64%, y 44% from top)
+    # Course Name (x 64%, y 44.6% from top)
     course_name = (cert.course.name if cert.course else '').strip().upper()
-    c.setFont('Helvetica-Bold', 15)
+    c.setFont('Helvetica-Bold', 14)
     c.drawCentredString(page_w * 0.64, page_h * (1 - 0.446), f'“{course_name}”')
 
-    # 3. Period From (x 34%, y 50% from top)
+    # Period From (x 34%, y 50.3% from top)
     c.setFont('Helvetica', 12)
     from_str = _format_ordinal_date(cert.course_start_date)
     if from_str:
         c.drawCentredString(page_w * 0.34, page_h * (1 - 0.503), from_str)
 
-    # 4. Period To (x 44.5%, y 50% from top)
+    # Period To (x 64%, y 50.3% from top)
     to_str = _format_ordinal_date(cert.course_end_date)
     if to_str:
-        c.drawCentredString(page_w * 0.445, page_h * (1 - 0.503), to_str)
+        c.drawCentredString(page_w * 0.64, page_h * (1 - 0.503), to_str)
 
-    # 5. Year (x 58.5%, y 50% from top)
+    # Year (x 86.5%, y 50.3% from top)
     if cert.course_end_date:
         year_str = str(cert.course_end_date.year)
     elif cert.issue_date:
@@ -734,37 +792,36 @@ def generate_ras_certificate_pdf(cert, request=None):
     else:
         year_str = ''
     if year_str:
-        c.drawCentredString(page_w * 0.585, page_h * (1 - 0.503), year_str)
+        c.drawCentredString(page_w * 0.865, page_h * (1 - 0.503), year_str)
 
-    # 6. Grade (x 35%, y 59.5% from top)
+    # Grade (x 37%, y 59.8% from top)
     if cert.grade:
         grade_str = f'“{cert.grade.strip()}”'
         c.setFont('Helvetica-Bold', 13)
-        c.drawCentredString(page_w * 0.35, page_h * (1 - 0.598), grade_str)
+        c.drawCentredString(page_w * 0.37, page_h * (1 - 0.598), grade_str)
 
-    # 7. Issue Date (x 23.5%, y 70.5% from top)
+    # Issue Date (x 26%, y 71.3% from top)
     if cert.issue_date:
         date_str = cert.issue_date.strftime('%d.%m.%Y')
         c.setFont('Helvetica', 11)
-        c.drawCentredString(page_w * 0.235, page_h * (1 - 0.713), date_str)
+        c.drawCentredString(page_w * 0.26, page_h * (1 - 0.713), date_str)
 
-    # 8. Certificate Verification Line (dynamic text between Date/Signatory row and grade scale)
-    verify_url = get_certificate_verify_url()
+    # 5. Certificate Verification Line
+    verify_url = get_certificate_verify_url(cert, request=request)
     verify_line = f"This Certificate can be verified on {verify_url}"
     c.setFillColor(colors.HexColor('#1E293B'))
-    font_size = 9
+    font_size = 8
     max_w = page_w * 0.85
     while c.stringWidth(verify_line, 'Helvetica', font_size) > max_w and font_size > 5:
         font_size -= 0.5
     c.setFont('Helvetica', font_size)
     c.drawCentredString(page_w * 0.50, page_h * (1 - 0.782), verify_line)
 
-    # 9. Dynamic Scannable QR Code Overlay in Top-Left (x 38.5%, y 12%)
-    qr_verify_url = get_certificate_verify_url(cert, request=request)
+    # 6. Dynamic Scannable QR Code Overlay in Top-Left (x 11.5%, y 12%)
     try:
         from PIL import Image
         from reportlab.lib.utils import ImageReader
-        qr_img = generate_qr_code_image(qr_verify_url, box_size=4, border=1)
+        qr_img = generate_qr_code_image(verify_url, box_size=4, border=1)
         qr_buf = io.BytesIO()
         qr_img.save(qr_buf, format='PNG')
         qr_buf.seek(0)
@@ -785,7 +842,15 @@ def generate_ras_certificate_pdf(cert, request=None):
     except Exception:
         pass
 
-    # Authority Signatory: left empty per requirements
+    # 7. Bottom Aligned Grade Scale and Address Lines (Phase 3 Alignment)
+    center_x = page_w * (2380 / 3508)
+    grade_text = "Grade : A+ 80% and above, A 70% to 79.9%, B+ 60% to 69.9%, B 50% to 59.9%, C and below 50%"
+    addr_text = "Address: F-5, 2nd Floor, Surbhi Complex, Sector - 22, Nr. Gh-5 Circle, Gandhinagar, Gujarat - 382021"
+    c.setFillColor(colors.HexColor('#104B8A'))
+    c.setFont('Helvetica', 8)
+    c.drawCentredString(center_x, page_h * (1 - 2270 / 2480), grade_text)
+    c.setFont('Helvetica', 7.5)
+    c.drawCentredString(center_x, page_h * (1 - 2360 / 2480), addr_text)
 
     c.save()
     buf.seek(0)
@@ -795,17 +860,16 @@ def generate_ras_certificate_pdf(cert, request=None):
 def generate_ras_spoken_english_certificate_pdf(cert, request=None):
     """
     Generates a high-quality A4 landscape PDF in memory for an RAS Spoken English certificate
-    using the official uploaded template background: 'RAS Spoken English copy.jpg.jpeg'.
-    Dynamic fields are positioned matching the template's printed blanks:
-    - Student name: x 65.25%, y 40.2% from top (UPPERCASE, Bold)
-    - Course name: x 65.25%, y 44.8% from top (UPPERCASE, Bold, in quotes)
-    - Period from: x 34.14%, y 50.5% from top
-    - Period to: x 44.54%, y 50.5% from top
-    - Year: x 58.59%, y 50.5% from top
-    - Grade: x 35.05%, y 60.0% from top (in quotes)
-    - Student Registration No: x 31.5% (left-aligned), y 64.0% from top (Bold)
-    - Issue date: x 23.45%, y 71.3% from top
-    - QR Code: x 88.5%, y 12% in top-right corner
+    using the official RAS template background.
+    Foreground elements are rendered cleanly over the decorative background:
+    - Decorative Background (waves & watermark, no text)
+    - Ribbon badge with "CERTIFICATE"
+    - Official Logo & "SPOKEN ENGLISH" heading
+    - Static certificate lead-in text and underline rules
+    - Dynamic fields (Student Name, Course Name, Dates, Year, Grade, Registration No, Issue Date)
+    - Top-left Scannable QR Code card (matching RAS Computer position)
+    - Centered Certificate Verification Line
+    - Bottom aligned Grade scale and Address lines
     """
     import io
     import os
@@ -823,6 +887,8 @@ def generate_ras_spoken_english_certificate_pdf(cert, request=None):
         os.path.join(settings.BASE_DIR, 'static', 'images', 'ras_spoken_english_template.jpg'),
         os.path.join(settings.BASE_DIR, 'static', 'images', 'RAS Spoken English copy.jpg.jpeg'),
         os.path.join(settings.BASE_DIR, 'static', 'certificates', 'RAS Spoken English copy.jpg.jpeg'),
+        os.path.join(settings.BASE_DIR, 'static', 'certificates', 'ras_template.jpg'),
+        os.path.join(settings.BASE_DIR, 'static', 'images', 'ras_template.jpg'),
     ]
     template_path = None
     for cand in template_candidates:
@@ -833,29 +899,91 @@ def generate_ras_spoken_english_certificate_pdf(cert, request=None):
     if template_path:
         c.drawImage(template_path, 0, 0, width=page_w, height=page_h)
 
-    # 1. Student Name (x 65.25%, y 40.2% from top)
+    # Foreground Elements
+    # 1. Left Ribbon ("CERTIFICATE" vertical badge)
+    ribbon_candidates = [
+        os.path.join(settings.BASE_DIR, 'static', 'certificates', 'ras_ribbon.png'),
+        os.path.join(settings.BASE_DIR, 'static', 'images', 'ras_ribbon.png'),
+    ]
+    for r_cand in ribbon_candidates:
+        if os.path.exists(r_cand):
+            c.drawImage(r_cand, page_w * 0.0456, page_h * (1 - 0.766), width=page_w * 0.047, height=page_h * 0.504, mask='auto')
+            break
+
+    # 2. Official Logo & Branding Title ("SPOKEN ENGLISH")
+    logo_candidates = [
+        os.path.join(settings.BASE_DIR, 'static', 'images', 'Ras computer Education.png'),
+        os.path.join(settings.BASE_DIR, 'static', 'certificates', 'Ras computer Education.png'),
+    ]
+    for l_cand in logo_candidates:
+        if os.path.exists(l_cand):
+            c.drawImage(l_cand, page_w * 0.52, page_h * (1 - 0.285), width=page_w * 0.22, height=page_h * 0.14, mask='auto')
+            break
+
+    c.setFont('Helvetica-Bold', 14)
+    c.setFillColor(colors.HexColor('#004E8C'))
+    c.drawRightString(page_w * 0.63 - 2, page_h * (1 - 0.312), 'SPOKEN ')
+    c.setFillColor(colors.HexColor('#E65100'))
+    c.drawString(page_w * 0.63 - 2, page_h * (1 - 0.312), 'ENGLISH')
+
+    # 3. Static Lead-in Text & Underline Rules
+    c.setFillColor(colors.HexColor('#1E293B'))
+    c.setFont('Helvetica', 12)
+    c.drawString(page_w * 0.16, page_h * (1 - 0.395), 'This is to certify that Mr./Ms.')
+    c.setStrokeColor(colors.HexColor('#94A3B8'))
+    c.setLineWidth(0.8)
+    c.line(page_w * 0.35, page_h * (1 - 0.402), page_w * 0.90, page_h * (1 - 0.402))
+
+    c.drawString(page_w * 0.16, page_h * (1 - 0.446), 'has successfully completed the course')
+    c.line(page_w * 0.41, page_h * (1 - 0.453), page_w * 0.90, page_h * (1 - 0.453))
+
+    c.drawString(page_w * 0.16, page_h * (1 - 0.503), 'from')
+    c.line(page_w * 0.20, page_h * (1 - 0.510), page_w * 0.47, page_h * (1 - 0.510))
+    c.drawString(page_w * 0.49, page_h * (1 - 0.503), 'to')
+    c.line(page_w * 0.51, page_h * (1 - 0.510), page_w * 0.77, page_h * (1 - 0.510))
+    c.drawString(page_w * 0.79, page_h * (1 - 0.503), 'Year')
+    c.line(page_w * 0.83, page_h * (1 - 0.510), page_w * 0.90, page_h * (1 - 0.510))
+
+    c.drawString(page_w * 0.16, page_h * (1 - 0.598), 'and secured Grade')
+    c.line(page_w * 0.30, page_h * (1 - 0.605), page_w * 0.44, page_h * (1 - 0.605))
+    c.drawString(page_w * 0.46, page_h * (1 - 0.598), 'at our institute.')
+
+    # Registration No Line
+    c.drawString(page_w * 0.16, page_h * (1 - 0.640), 'Registration No. :')
+    c.line(page_w * 0.28, page_h * (1 - 0.647), page_w * 0.52, page_h * (1 - 0.647))
+
+    # Date & Signatory Row
+    c.setFont('Helvetica-Bold', 11)
+    c.drawString(page_w * 0.16, page_h * (1 - 0.713), 'Date :')
+    c.line(page_w * 0.20, page_h * (1 - 0.720), page_w * 0.32, page_h * (1 - 0.720))
+
+    c.line(page_w * 0.72, page_h * (1 - 0.720), page_w * 0.88, page_h * (1 - 0.720))
+    c.drawCentredString(page_w * 0.80, page_h * (1 - 0.735), 'Director')
+
+    # 4. Dynamic Field Values
+    # Student Name (x 65.25%, y 40.2% from top)
     student_name = (cert.student_name or '').strip().upper()
     c.setFillColor(colors.HexColor('#000000'))
-    c.setFont('Helvetica-Bold', 18)
-    c.drawCentredString(page_w * 0.6525, page_h * (1 - 0.402), student_name)
+    c.setFont('Helvetica-Bold', 16)
+    c.drawCentredString(page_w * 0.62, page_h * (1 - 0.395), student_name)
 
-    # 2. Course Name (x 65.25%, y 44.8% from top)
+    # Course Name (x 65.25%, y 44.8% from top)
     course_name = (cert.course.name if cert.course else '').strip().upper()
-    c.setFont('Helvetica-Bold', 15)
-    c.drawCentredString(page_w * 0.6525, page_h * (1 - 0.448), f'“{course_name}”')
+    c.setFont('Helvetica-Bold', 14)
+    c.drawCentredString(page_w * 0.64, page_h * (1 - 0.446), f'“{course_name}”')
 
-    # 3. Period From (x 34.14%, y 50.5% from top)
+    # Period From (x 34%, y 50.3% from top)
     c.setFont('Helvetica', 12)
     from_str = _format_ordinal_date(cert.course_start_date)
     if from_str:
-        c.drawCentredString(page_w * 0.3414, page_h * (1 - 0.505), from_str)
+        c.drawCentredString(page_w * 0.34, page_h * (1 - 0.503), from_str)
 
-    # 4. Period To (x 44.54%, y 50.5% from top)
+    # Period To (x 64%, y 50.3% from top)
     to_str = _format_ordinal_date(cert.course_end_date)
     if to_str:
-        c.drawCentredString(page_w * 0.4454, page_h * (1 - 0.505), to_str)
+        c.drawCentredString(page_w * 0.64, page_h * (1 - 0.503), to_str)
 
-    # 5. Year (x 58.59%, y 50.5% from top)
+    # Year (x 86.5%, y 50.3% from top)
     if cert.course_end_date:
         year_str = str(cert.course_end_date.year)
     elif cert.issue_date:
@@ -863,32 +991,42 @@ def generate_ras_spoken_english_certificate_pdf(cert, request=None):
     else:
         year_str = ''
     if year_str:
-        c.drawCentredString(page_w * 0.5859, page_h * (1 - 0.505), year_str)
+        c.drawCentredString(page_w * 0.865, page_h * (1 - 0.503), year_str)
 
-    # 6. Grade (x 35.05%, y 60.0% from top)
+    # Grade (x 37%, y 59.8% from top)
     if cert.grade:
         grade_str = f'“{cert.grade.strip()}”'
         c.setFont('Helvetica-Bold', 13)
-        c.drawCentredString(page_w * 0.3505, page_h * (1 - 0.600), grade_str)
+        c.drawCentredString(page_w * 0.37, page_h * (1 - 0.598), grade_str)
 
-    # 7. Student Registration No (left-aligned at x 31.5%, y 64.0% from top)
+    # Registration No (left-aligned at x 29%, y 64.0% from top)
     reg_no = (cert.certificate_id or cert.registration_number or '').strip()
     if reg_no:
         c.setFont('Helvetica-Bold', 12)
-        c.drawString(page_w * 0.315, page_h * (1 - 0.640), reg_no)
+        c.drawString(page_w * 0.29, page_h * (1 - 0.640), reg_no)
 
-    # 8. Issue Date (x 23.45%, y 71.3% from top)
+    # Issue Date (x 26%, y 71.3% from top)
     if cert.issue_date:
         date_str = cert.issue_date.strftime('%d.%m.%Y')
         c.setFont('Helvetica', 11)
-        c.drawCentredString(page_w * 0.2345, page_h * (1 - 0.713), date_str)
+        c.drawCentredString(page_w * 0.26, page_h * (1 - 0.713), date_str)
 
-    # 9. Dynamic Scannable QR Code Overlay in Top-Left Corner (x 11.5%, y 12%)
-    qr_verify_url = get_certificate_verify_url(cert, request=request)
+    # 5. Certificate Verification Line
+    verify_url = get_certificate_verify_url(cert, request=request)
+    verify_line = f"This Certificate can be verified on {verify_url}"
+    c.setFillColor(colors.HexColor('#1E293B'))
+    font_size = 8
+    max_w = page_w * 0.85
+    while c.stringWidth(verify_line, 'Helvetica', font_size) > max_w and font_size > 5:
+        font_size -= 0.5
+    c.setFont('Helvetica', font_size)
+    c.drawCentredString(page_w * 0.50, page_h * (1 - 0.782), verify_line)
+
+    # 6. Dynamic Scannable QR Code Overlay in Top-Left Corner (x 11.5%, y 12%)
     try:
         from PIL import Image
         from reportlab.lib.utils import ImageReader
-        qr_img = generate_qr_code_image(qr_verify_url, box_size=4, border=1)
+        qr_img = generate_qr_code_image(verify_url, box_size=4, border=1)
         qr_buf = io.BytesIO()
         qr_img.save(qr_buf, format='PNG')
         qr_buf.seek(0)
@@ -909,7 +1047,15 @@ def generate_ras_spoken_english_certificate_pdf(cert, request=None):
     except Exception:
         pass
 
-    # Authority Signatory: left empty per requirements
+    # 7. Bottom Aligned Grade Scale and Address Lines (Phase 3 Alignment)
+    center_x = page_w * (2380 / 3508)
+    grade_text = "Grade : A+ 80% and above, A 70% to 79.9%, B+ 60% to 69.9%, B 50% to 59.9%, C and below 50%"
+    addr_text = "Address: F-5, 2nd Floor, Surbhi Complex, Sector - 22, Nr. Gh-5 Circle, Gandhinagar, Gujarat - 382021"
+    c.setFillColor(colors.HexColor('#104B8A'))
+    c.setFont('Helvetica', 8)
+    c.drawCentredString(center_x, page_h * (1 - 2270 / 2480), grade_text)
+    c.setFont('Helvetica', 7.5)
+    c.drawCentredString(center_x, page_h * (1 - 2360 / 2480), addr_text)
 
     c.save()
     buf.seek(0)

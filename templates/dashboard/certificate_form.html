@@ -22,6 +22,12 @@
     border-color: #5a5b5e !important;
     color: #e2e8f0 !important;
 }
+/* Phase 1: Input Field Font Changes for RAS Certificates (Arial, 14px) */
+form.ras-active-form input.form-control,
+form.ras-active-form select.form-control {
+    font-family: Arial, sans-serif !important;
+    font-size: 14px !important;
+}
 </style>
 {% endblock %}
 
@@ -38,7 +44,7 @@
     <div class="form-card" style="max-width: 650px;">
         <h1 style="font-size: 1.75rem; margin-bottom: 1.5rem; color: var(--gray-900);">{{ title }}</h1>
 
-        <form method="post" enctype="multipart/form-data" data-validate="true">
+        <form method="post" enctype="multipart/form-data" data-validate="true" id="certificate-issue-form" class="{% if form.initial.prefix != 'CITI' and form.instance.prefix != 'CITI' %}ras-active-form{% endif %}">
             {% csrf_token %}
 
             <div class="form-group" style="background: var(--gray-50); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--gray-200); margin-bottom: 1.25rem;">
@@ -450,7 +456,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function syncPrefixUI() {
         var prefix = getSelectedPrefix();
+        var formEl = document.getElementById('certificate-issue-form') || document.querySelector('form[data-validate="true"]');
         if (prefix === 'CITI') {
+            if (formEl) formEl.classList.remove('ras-active-form');
             if (citiContainer) citiContainer.style.display = 'block';
             if (gradeGroup) gradeGroup.style.display = 'none';
 
@@ -479,6 +487,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             calculateCitiMarks();
         } else {
+            if (formEl) formEl.classList.add('ras-active-form');
             if (citiContainer) citiContainer.style.display = 'none';
             if (gradeGroup) gradeGroup.style.display = 'block';
 
