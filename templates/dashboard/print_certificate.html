@@ -1008,12 +1008,27 @@
         }
 
         @media print {
+            @page {
+                {% if certificate.is_spoken_english or certificate.prefix == 'RAS' %}
+                size: A4 landscape;
+                {% else %}
+                size: A4 portrait;
+                {% endif %}
+                margin: 0mm;
+            }
+            @page :left { margin: 0mm; }
+            @page :right { margin: 0mm; }
+            @page :first { margin: 0mm; }
+
             html, body {
                 margin: 0 !important;
                 padding: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                overflow: hidden !important;
                 background: #ffffff !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
 
             .print-toolbar, .no-print {
@@ -1137,26 +1152,43 @@
             }
             .citi-mode-container {
                 display: block !important;
-                width: 210mm !important;
-                height: 297mm !important;
-                max-width: 210mm !important;
-                max-height: 297mm !important;
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                max-width: 100% !important;
+                max-height: 100vh !important;
                 padding: 0 !important;
                 margin: 0 !important;
+                overflow: hidden !important;
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
             }
             .citi-certificate-card {
                 box-shadow: none !important;
                 border-radius: 0 !important;
-                width: 210mm !important;
-                height: 297mm !important;
-                max-width: 210mm !important;
-                max-height: 297mm !important;
+                width: 100% !important;
+                height: 100% !important;
+                max-width: 100% !important;
+                max-height: 100% !important;
                 aspect-ratio: auto !important;
                 margin: 0 !important;
+                overflow: hidden !important;
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .citi-bg-template {
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: fill !important;
+                display: block !important;
+                z-index: 1 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
