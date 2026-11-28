@@ -1103,10 +1103,10 @@ def generate_citi_ccc_certificate_pdf(cert, request=None):
     if template_path:
         c.drawImage(template_path, 0, 0, width=width, height=height)
 
-    # 2. Student Photo (Top-Right Corner if uploaded, symmetrical to QR Code: top 8.3%, right 10.5%)
+    # 2. Student Photo (Top-Left Corner if uploaded: top 8.3%, left 10.5%)
     photo_w = width * 0.127
     photo_h = height * 0.118
-    photo_x = width * (1 - 0.105) - photo_w
+    photo_x = width * 0.105
     photo_y = height * (1 - 0.083 - 0.118)
 
     if cert.student_photo:
@@ -1141,10 +1141,10 @@ def generate_citi_ccc_certificate_pdf(cert, request=None):
         except Exception:
             pass
 
-    # 3. Dynamic Scannable QR Code (Top-Left Corner: top 8.3%, left 10.5%)
+    # 3. Dynamic Scannable QR Code (Top-Right Corner: top 8.3%, right 10.5%)
     qr_verify_url = get_certificate_verify_url(cert, request=request)
     qr_size = 52
-    qr_x = width * 0.105
+    qr_x = width * (1 - 0.105) - qr_size
     qr_y = height * (1 - 0.083) - qr_size
     try:
         from PIL import Image
@@ -1265,14 +1265,14 @@ def generate_citi_ccc_certificate_pdf(cert, request=None):
     c.setFillColor(colors.HexColor('#334155'))
     c.drawCentredString(center_x, height * (1 - 0.430) - (8.5 * 0.35), verify_line)
 
-    # Bottom-left Date / Place block (left edge x 27.4%, Date at y 90.8%, Place at y 92.9%, bold, ~14 pt)
+    # Bottom-left Date / Place block (left edge x 27.4%, Date at y 88.0%, Place at y 90.1%, bold, ~14 pt)
     left_dp_x = width * 0.274
     date_str = cert.issue_date.strftime('%d.%m.%Y') if cert.issue_date else ''
     c.setFont('Helvetica-Bold', 14)
     c.setFillColor(colors.black)
     if date_str:
-        c.drawString(left_dp_x, height * (1 - 0.908) - (14 * 0.35), f"Date  : {date_str}")
-    c.drawString(left_dp_x, height * (1 - 0.929) - (14 * 0.35), "Place: Gandhinagar")
+        c.drawString(left_dp_x, height * (1 - 0.880) - (14 * 0.35), f"Date  : {date_str}")
+    c.drawString(left_dp_x, height * (1 - 0.901) - (14 * 0.35), "Place: Gandhinagar")
 
     c.save()
     buf.seek(0)
@@ -1335,11 +1335,13 @@ def generate_citi_marksheet_pdf(cert):
         c.drawImage(bg_path, 0, 0, width=width, height=height)
 
     # 3. Document Title: STATEMENT OF MARKS (Underlined, Centered)
+    title_text = "STATEMENT OF MARKS"
     c.setFont(f_bld, 14)
     c.setFillColor(colors.black)
-    c.drawCentredString(width / 2.0, 629.9, "STATEMENT OF MARKS")
+    c.drawCentredString(width / 2.0, 629.9, title_text)
+    title_w = c.stringWidth(title_text, f_bld, 14)
     c.setLineWidth(0.8)
-    c.line(229.7, 628.6, 365.8, 628.6)
+    c.line((width / 2.0) - (title_w / 2.0), 628.6, (width / 2.0) + (title_w / 2.0), 628.6)
 
     # 4. Student & Course Information
     student_name = (cert.student_name or '').upper()
