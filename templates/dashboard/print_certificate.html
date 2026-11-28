@@ -66,10 +66,9 @@
 
         .pt-main-row {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-            flex-wrap: wrap;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 16px;
         }
 
         .pt-meta-section {
@@ -127,8 +126,10 @@
         .pt-actions-section {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            justify-content: flex-start;
+            gap: 12px;
             flex-wrap: wrap;
+            margin-bottom: 2px;
         }
 
         .pt-btn {
@@ -179,26 +180,6 @@
 
         .pt-btn-secondary svg {
             color: #059669;
-        }
-
-        /* Primary: Print */
-        .pt-btn-primary {
-            background: #2563eb;
-            border-color: #1d4ed8;
-            color: #ffffff;
-            box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
-        }
-
-        .pt-btn-primary:hover {
-            background: #1d4ed8;
-            border-color: #1e40af;
-            color: #ffffff;
-            box-shadow: 0 3px 8px rgba(37, 99, 235, 0.35);
-            transform: translateY(-1px);
-        }
-
-        .pt-btn-primary svg {
-            color: #ffffff;
         }
 
         /* Neutral: Close Window */
@@ -1465,14 +1446,6 @@
                     </svg>
                     Download Clean PDF
                 </a>
-                <button type="button" onclick="window.print();" class="pt-btn pt-btn-primary" title="Print Certificate">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                        <rect x="6" y="14" width="12" height="8"></rect>
-                    </svg>
-                    Print
-                </button>
                 <button type="button" onclick="window.close();" class="pt-btn pt-btn-neutral" title="Close Window">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1919,74 +1892,6 @@
         window.addEventListener('afterprint', () => {
             document.title = originalDocTitle;
         });
-
-        // Ensure background template image is fully loaded and decoded before triggering window.print()
-        function triggerPrintWhenReady() {
-            const bgImg = document.querySelector('.ras-bg-template, .citi-bg-template, .ccc-bg-template');
-
-            function safePrint() {
-                // Yield to ensure the decoded bitmap has painted to the DOM
-                requestAnimationFrame(() => {
-                    setTimeout(() => {
-                        window.print();
-                    }, 250);
-                });
-            }
-
-            if (!bgImg) {
-                safePrint();
-                return;
-            }
-
-            // If image is already loaded and decoded
-            if (bgImg.complete && bgImg.naturalWidth > 0) {
-                if (typeof bgImg.decode === 'function') {
-                    bgImg.decode().then(safePrint).catch(safePrint);
-                } else {
-                    safePrint();
-                }
-                return;
-            }
-
-            let printed = false;
-            function onImageReady() {
-                if (printed) return;
-                printed = true;
-                if (typeof bgImg.decode === 'function') {
-                    bgImg.decode().then(safePrint).catch(safePrint);
-                } else {
-                    safePrint();
-                }
-            }
-
-            bgImg.addEventListener('load', onImageReady, { once: true });
-            bgImg.addEventListener('error', () => {
-                if (bgImg.dataset.fallback && !bgImg.dataset.tried) {
-                    bgImg.dataset.tried = '1';
-                    bgImg.src = bgImg.dataset.fallback;
-                    bgImg.addEventListener('load', onImageReady, { once: true });
-                    bgImg.addEventListener('error', () => {
-                        if (!printed) { printed = true; safePrint(); }
-                    }, { once: true });
-                } else {
-                    if (!printed) { printed = true; safePrint(); }
-                }
-            }, { once: true });
-
-            // Safety timeout: never hang the page indefinitely
-            setTimeout(() => {
-                if (!printed) {
-                    printed = true;
-                    safePrint();
-                }
-            }, 2500);
-        }
-
-        if (document.readyState === 'complete') {
-            triggerPrintWhenReady();
-        } else {
-            window.addEventListener('load', triggerPrintWhenReady);
-        }
     </script>
 
 </body>
