@@ -7,18 +7,6 @@
     <title>Certificate Calibration & Debug View</title>
     <style>
         @font-face {
-            font-family: 'CertLabelFont';
-            src: url("{% static 'fonts/Tinos-Regular.ttf' %}") format('truetype');
-            font-weight: 400;
-            font-style: normal;
-        }
-        @font-face {
-            font-family: 'CertLabelFont';
-            src: url("{% static 'fonts/Tinos-Bold.ttf' %}") format('truetype');
-            font-weight: 700;
-            font-style: normal;
-        }
-        @font-face {
             font-family: 'CertValueFont';
             src: url("{% static 'fonts/Arimo-Regular.ttf' %}") format('truetype');
             font-weight: 400;
@@ -32,7 +20,6 @@
         }
 
         :root {
-            --cert-label-font: 'CertLabelFont', 'Times New Roman', 'Liberation Serif', serif;
             --cert-value-font: 'CertValueFont', 'Liberation Sans', Arial, sans-serif;
         }
 
@@ -53,29 +40,34 @@
             border-radius: 8px;
             margin-bottom: 20px;
             display: flex;
-            gap: 20px;
+            gap: 16px;
             align-items: center;
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            flex-wrap: wrap;
         }
 
-        .debug-controls label {
-            font-size: 14px;
+        .debug-controls a.tab-btn {
+            color: #f8fafc;
+            text-decoration: none;
             font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            padding: 6px 14px;
+            background: #334155;
+            border-radius: 4px;
+            transition: all 0.2s ease;
         }
 
-        .debug-controls input[type="range"] {
-            width: 160px;
+        .debug-controls a.tab-btn.active {
+            background: #0284c7;
+            color: #ffffff;
         }
 
-        .debug-controls a {
+        .debug-controls a.download-btn {
             color: #38bdf8;
             text-decoration: none;
             font-weight: 600;
             padding: 6px 12px;
-            background: #334155;
+            background: #0f172a;
+            border: 1px solid #38bdf8;
             border-radius: 4px;
         }
 
@@ -98,19 +90,6 @@
             height: 100%;
         }
 
-        .reference-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: fill;
-            z-index: 10;
-            pointer-events: none;
-            opacity: 0.5;
-            transition: opacity 0.1s ease;
-        }
-
         .ras-bg-template {
             position: absolute;
             top: 0;
@@ -131,25 +110,10 @@
             white-space: nowrap;
         }
 
-        /* Line 1 */
-        .ras-line1-label {
-            left: 18.52%;
-            top: 40.33%;
-            transform: translateY(-50%);
-            font-family: var(--cert-label-font);
-            font-size: 1.42cqw;
-            color: #000000;
-        }
-        .ras-line1-underline {
-            left: 40.40%;
-            top: 41.05%;
-            width: 47.47%;
-            height: 1px;
-            background: #000000;
-        }
+        /* Dynamic Overlay Values for RAS Landscape Certificate */
         .ras-student-name {
-            left: 64.14%;
-            top: 40.24%;
+            left: 64.45%;
+            top: 40.32%;
             transform: translate(-50%, -50%);
             font-family: var(--cert-value-font);
             font-weight: 700;
@@ -160,25 +124,9 @@
             overflow: hidden;
         }
 
-        /* Line 2 */
-        .ras-line2-label {
-            left: 18.52%;
-            top: 45.38%;
-            transform: translateY(-50%);
-            font-family: var(--cert-label-font);
-            font-size: 1.42cqw;
-            color: #000000;
-        }
-        .ras-line2-underline {
-            left: 40.40%;
-            top: 46.19%;
-            width: 47.47%;
-            height: 1px;
-            background: #000000;
-        }
         .ras-course-name {
-            left: 64.14%;
-            top: 45.29%;
+            left: 64.45%;
+            top: 44.92%;
             transform: translate(-50%, -50%);
             font-family: var(--cert-value-font);
             font-weight: 700;
@@ -189,273 +137,133 @@
             overflow: hidden;
         }
 
-        /* Line 3 */
-        .ras-from-label {
-            left: 18.52%;
-            top: 50.38%;
-            transform: translateY(-50%);
-            font-family: var(--cert-label-font);
-            font-size: 1.42cqw;
-        }
-        .ras-from-underline {
-            left: 31.31%;
-            top: 51.19%;
-            width: 5.89%;
-            height: 1px;
-            background: #000000;
-        }
         .ras-period-from {
-            left: 34.26%;
-            top: 50.38%;
+            left: 34.21%;
+            top: 50.56%;
             transform: translate(-50%, -50%);
             font-family: var(--cert-value-font);
             font-weight: 700;
             font-size: 1.35cqw;
         }
-        .ras-to-label {
-            left: 38.55%;
-            top: 50.38%;
-            transform: translateY(-50%);
-            font-family: var(--cert-label-font);
-            font-size: 1.42cqw;
-        }
-        .ras-to-underline {
-            left: 40.74%;
-            top: 51.19%;
-            width: 7.24%;
-            height: 1px;
-            background: #000000;
-        }
+
         .ras-period-to {
-            left: 44.36%;
-            top: 50.38%;
+            left: 44.61%;
+            top: 50.56%;
             transform: translate(-50%, -50%);
             font-family: var(--cert-value-font);
             font-weight: 700;
             font-size: 1.35cqw;
         }
-        .ras-year-label {
-            left: 49.33%;
-            top: 50.38%;
-            transform: translateY(-50%);
-            font-family: var(--cert-label-font);
-            font-size: 1.42cqw;
-        }
-        .ras-year-underline {
-            left: 55.89%;
-            top: 51.19%;
-            width: 6.06%;
-            height: 1px;
-            background: #000000;
-        }
+
         .ras-year {
-            left: 58.92%;
-            top: 50.38%;
+            left: 58.64%;
+            top: 50.56%;
             transform: translate(-50%, -50%);
             font-family: var(--cert-value-font);
             font-weight: 700;
             font-size: 1.35cqw;
         }
-        .ras-trailing-from-label {
-            left: 63.13%;
-            top: 50.38%;
-            transform: translateY(-50%);
-            font-family: var(--cert-label-font);
-            font-size: 1.42cqw;
-        }
 
-        /* Line 4 */
-        .ras-line4-institute {
-            left: 18.52%;
-            top: 55.24%;
-            transform: translateY(-50%);
-            font-family: var(--cert-label-font);
-            font-size: 1.5cqw;
-        }
-
-        /* Line 5 */
-        .ras-speed-label {
-            left: 18.52%;
-            top: 60.29%;
-            transform: translateY(-50%);
-            font-family: var(--cert-label-font);
-            font-size: 1.42cqw;
-        }
-        .ras-speed-val {
-            left: 35.69%;
-            top: 60.29%;
-            transform: translateY(-50%);
-            display: inline-flex;
-            flex-direction: column;
-        }
-        .ras-speed-text {
+        .ras-grade-val {
+            left: 35.06%;
+            top: 60.16%;
+            transform: translate(-50%, -50%);
             font-family: var(--cert-value-font);
             font-weight: 700;
             font-size: 1.38cqw;
         }
-        .ras-speed-underline {
-            width: 100%;
-            height: 1px;
-            background: #000000;
-            margin-top: 2px;
+
+        .ras-registration-no {
+            left: 31.30%;
+            top: 64.03%;
+            transform: translateY(-50%);
+            font-family: var(--cert-value-font);
+            font-weight: 700;
+            font-size: 1.3cqw;
         }
 
-        /* Date */
-        .ras-date-underline {
-            left: 19.36%;
-            top: 71.90%;
-            width: 10.44%;
-            height: 1px;
-            background: #000000;
-        }
         .ras-issue-date {
-            left: 24.58%;
-            top: 71.05%;
+            left: 23.49%;
+            top: 71.53%;
             transform: translate(-50%, -50%);
             font-family: var(--cert-value-font);
             font-weight: 700;
             font-size: 1.35cqw;
         }
-        .ras-date-caption {
-            left: 24.58%;
-            top: 74.05%;
-            transform: translate(-50%, -50%);
-            font-family: var(--cert-label-font);
-            font-size: 1.25cqw;
-        }
 
-        /* Authority Signatory (empty above line) */
-        .ras-signatory-underline {
-            left: 71.38%;
-            top: 71.90%;
-            width: 12.79%;
-            height: 1px;
-            background: #000000;
-        }
-        .ras-signatory-caption {
-            left: 77.78%;
-            top: 74.05%;
-            transform: translate(-50%, -50%);
-            font-family: var(--cert-label-font);
-            font-size: 1.25cqw;
-        }
-
-        /* QR Code */
-        .ras-qr-footer {
-            left: 88.89%;
-            top: 77.14%;
-            transform: translate(-50%, -50%);
+        /* Top-Left Scannable QR Code Overlay */
+        .ras-qr-topleft {
+            left: 5.05%;
+            top: 5.71%;
         }
         .ras-qr-badge {
             background: #ffffff;
-            padding: 2px;
+            padding: 0.35cqw;
             border: 1px solid #cbd5e1;
-            border-radius: 4px;
+            border-radius: 0.5cqw;
             display: inline-block;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            line-height: 1;
         }
         .ras-qr-img {
-            width: 6.7cqw;
-            height: 6.7cqw;
+            width: 7.41cqw;
+            height: 7.41cqw;
             min-width: 50px;
             min-height: 50px;
             display: block;
+            margin: 0 auto;
+        }
+        .ras-qr-caption {
+            display: block;
+            font-family: var(--cert-value-font);
+            font-size: 0.65cqw;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: 0.04cqw;
+            margin-top: 0.35cqw;
+            line-height: 1;
+            text-transform: uppercase;
         }
     </style>
 </head>
 <body>
     <div class="debug-controls">
-        <label>
-            Reference Overlay Opacity:
-            <input type="range" id="opacitySlider" min="0" max="100" value="50" oninput="updateOpacity(this.value)">
-            <span id="opacityVal">50%</span>
-        </label>
-        <button type="button" onclick="toggleOverlay()" style="background:#475569;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;">Toggle Overlay</button>
-        <a href="?format=pdf" target="_blank">Download Generated PDF</a>
+        <a href="?template=computer" class="tab-btn {% if template_type != 'spoken_english' %}active{% endif %}">RAS Computer Education</a>
+        <a href="?template=spoken_english" class="tab-btn {% if template_type == 'spoken_english' %}active{% endif %}">RAS Spoken English</a>
+        <a href="?template={{ template_type }}&format=pdf" target="_blank" class="download-btn">Download PDF</a>
     </div>
 
     <div class="calibration-container">
         <div class="ras-certificate-card">
-            <img src="{% static 'certificates/ras_template.jpg' %}" alt="RAS Background" class="ras-bg-template">
+            {% if template_type == 'spoken_english' %}
+            <img src="{% static 'images/RAS Spoken English.jpeg' %}" alt="RAS Spoken English Background" class="ras-bg-template">
+            {% else %}
+            <img src="{% static 'images/RAS Computer Education.jpeg' %}" alt="RAS Computer Education Background" class="ras-bg-template">
+            {% endif %}
 
-            <!-- Line 1: Student Name -->
-            <div class="ras-field ras-line1-label">This is to certify that Mr. / Miss</div>
-            <div class="ras-field ras-line1-underline"></div>
-            <div class="ras-field ras-student-name">{{ certificate.student_name|upper }}</div>
-
-            <!-- Line 2: Course Name -->
-            <div class="ras-field ras-line2-label">has successfully completed the course of</div>
-            <div class="ras-field ras-line2-underline"></div>
-            <div class="ras-field ras-course-name">“ {{ certificate.course.name|upper }} ”</div>
-
-            <!-- Line 3: Period & Year -->
-            <div class="ras-field ras-from-label">during the period from</div>
-            <div class="ras-field ras-from-underline"></div>
-            <div class="ras-field ras-period-from">{{ from_str }}</div>
-
-            <div class="ras-field ras-to-label">to</div>
-            <div class="ras-field ras-to-underline"></div>
-            <div class="ras-field ras-period-to">{{ to_str }}</div>
-
-            <div class="ras-field ras-year-label">in the year</div>
-            <div class="ras-field ras-year-underline"></div>
-            <div class="ras-field ras-year">{{ year_str }}</div>
-
-            <div class="ras-field ras-trailing-from-label">from</div>
-
-            <!-- Line 4: RAS Computer Education. -->
-            <div class="ras-field ras-line4-institute">RAS Computer Education.</div>
-
-            <!-- Line 5: Typing Speed -->
-            <div class="ras-field ras-speed-label">He / She has obtained speed of</div>
-            <div class="ras-field ras-speed-val">
-                <span class="ras-speed-text">“ {{ certificate.typing_speed_wpm|default:28 }} W.P.M. ”{% if certificate.typing_speed_kph %} ({{ certificate.typing_speed_kph }} KPH){% endif %}</span>
-                <span class="ras-speed-underline"></span>
-            </div>
-
-            <!-- Date Box -->
-            <div class="ras-field ras-date-underline"></div>
-            <div class="ras-field ras-issue-date">{{ certificate.issue_date|date:"d.m.Y" }}</div>
-            <div class="ras-field ras-date-caption">(Date)</div>
-
-            <!-- Authority Signatory Box (Stamp & Signature completely empty above the line) -->
-            <div class="ras-field ras-signatory-underline"></div>
-            <div class="ras-field ras-signatory-caption">(Authority Signatory)</div>
-
-            <!-- Scannable QR Code Overlay in Footer -->
+            <!-- Top-Left Scannable QR Code Badge -->
             {% if qr_data_uri %}
-            <div class="ras-field ras-qr-footer">
+            <div class="ras-field ras-qr-topleft">
                 <div class="ras-qr-badge">
                     <img src="{{ qr_data_uri }}" alt="Scan to Verify" class="ras-qr-img">
+                    <span class="ras-qr-caption">SCAN TO VERIFY</span>
                 </div>
             </div>
             {% endif %}
+
+            <!-- Dynamic Values Overlay -->
+            <div class="ras-field ras-student-name">{{ certificate.student_name|upper }}</div>
+            <div class="ras-field ras-course-name">“ {{ certificate.course.name|upper }} ”</div>
+            <div class="ras-field ras-period-from">{{ from_str }}</div>
+            <div class="ras-field ras-period-to">{{ to_str }}</div>
+            <div class="ras-field ras-year">{{ year_str }}</div>
+            <div class="ras-field ras-grade-val">“{{ certificate.grade|default:"A"|upper }}”</div>
+            {% if certificate.certificate_id or certificate.registration_number %}
+            <div class="ras-field ras-registration-no">{{ certificate.certificate_id|default:certificate.registration_number }}</div>
+            {% endif %}
+            <div class="ras-field ras-issue-date">{{ certificate.issue_date|date:"d.m.Y" }}</div>
         </div>
-
-        <!-- Reference Photo Overlay for Pixel-Perfect Calibration -->
-        <img src="{% static 'certificates/reference_cert.jpg' %}" id="refOverlay" class="reference-overlay" alt="Reference Photo Overlay">
     </div>
-
-    <script>
-        function updateOpacity(val) {
-            document.getElementById('refOverlay').style.opacity = (val / 100);
-            document.getElementById('opacityVal').textContent = val + '%';
-        }
-        function toggleOverlay() {
-            var el = document.getElementById('refOverlay');
-            if (parseFloat(el.style.opacity) > 0) {
-                el.dataset.prev = el.style.opacity;
-                el.style.opacity = '0';
-                document.getElementById('opacityVal').textContent = '0%';
-                document.getElementById('opacitySlider').value = '0';
-            } else {
-                var prev = el.dataset.prev || '0.5';
-                el.style.opacity = prev;
-                var pct = Math.round(parseFloat(prev) * 100);
-                document.getElementById('opacityVal').textContent = pct + '%';
-                document.getElementById('opacitySlider').value = pct;
-            }
-        }
-    </script>
 </body>
 </html>

@@ -174,8 +174,9 @@ def download_certificate_pdf(request, certificate_id):
 
 def certificate_debug_view(request):
     """
-    DEBUG-only view for calibration and pixel-perfect comparison against
-    the reference certificate photograph (media_1795874968210_240b533a.jpg).
+    DEBUG-only view for calibration and inspection of RAS certificates.
+    Supports ?template=computer (default) and ?template=spoken_english.
+    Supports ?format=pdf to download or preview the rendered PDF.
     """
     from django.conf import settings
     if not settings.DEBUG:
@@ -185,23 +186,37 @@ def certificate_debug_view(request):
     from courses.models import Course
     from .utils import format_period_wording
 
-    dummy_course = Course(name="ENGLISH TYPE")
-    dummy_cert = Certificate(
-        certificate_id="RAS-2024-06-TY-100000-1001",
-        student_name="THAKOR YASH BALDEVJI",
-        course=dummy_course,
-        course_start_date=datetime.date(2024, 5, 4),
-        course_end_date=datetime.date(2024, 6, 3),
-        issue_date=datetime.date(2024, 6, 12),
-        typing_speed_wpm=28,
-        typing_speed_kph=6800,
-        grade="A+",
-    )
+    tpl_type = request.GET.get('template', 'computer').lower()
+    if tpl_type == 'spoken_english':
+        dummy_course = Course(name="SPOKEN ENGLISH")
+        dummy_cert = Certificate(
+            certificate_id="RAS-2026-10-SP-100000-1002",
+            student_name="SHIVAM PATEL",
+            course=dummy_course,
+            course_start_date=datetime.date(2026, 10, 1),
+            course_end_date=datetime.date(2026, 10, 30),
+            issue_date=datetime.date(2026, 11, 1),
+            grade="A",
+        )
+    else:
+        dummy_course = Course(name="ENGLISH TYPE")
+        dummy_cert = Certificate(
+            certificate_id="RAS-2024-06-TY-100000-1001",
+            student_name="THAKOR YASH BALDEVJI",
+            course=dummy_course,
+            course_start_date=datetime.date(2024, 5, 4),
+            course_end_date=datetime.date(2024, 6, 3),
+            issue_date=datetime.date(2024, 6, 12),
+            typing_speed_wpm=28,
+            typing_speed_kph=6800,
+            grade="A+",
+        )
 
     if request.GET.get('format') == 'pdf':
         pdf_bytes = generate_certificate_pdf(dummy_cert, request=request)
         response = HttpResponse(pdf_bytes, content_type='application/pdf')
-        response['Content-Disposition'] = 'inline; filename="calibration_debug.pdf"'
+        filename = "ras_spoken_english_debug.pdf" if tpl_type == 'spoken_english' else "ras_computer_debug.pdf"
+        response['Content-Disposition'] = f'inline; filename="{filename}"'
         return response
 
     from_str, to_str, year_str = format_period_wording(
@@ -214,6 +229,7 @@ def certificate_debug_view(request):
 
     context = {
         'certificate': dummy_cert,
+        'template_type': tpl_type,
         'from_str': from_str,
         'to_str': to_str,
         'year_str': year_str,

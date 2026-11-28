@@ -718,153 +718,77 @@ def get_certificate_verify_url(cert=None, request=None):
     return f"https://rascomputereducation.com/{path.lstrip('/')}"
 
 
-def generate_ras_certificate_pdf(cert, request=None):
+def _render_ras_certificate_canvas(c, cert, template_path, page_w, page_h, request=None):
     """
-    Generates a high-quality A4 landscape PDF in memory for an RAS Computer Education certificate
-    using the official RAS template background (ras_template.jpg).
-    Matches authentic layout, typography, exact wording, and positions.
-    Stamp and signature areas are kept completely empty above the line.
+    Renders the background template image and overlays dynamic values
+    cleanly above the printed lines without redrawing static labels.
+    Adds the verified QR code in the top-left white rounded badge.
+    Stamp and signature areas above the signatory line are kept completely empty.
     """
     import io
     import os
-    from django.conf import settings
-    from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.units import mm
-    from reportlab.pdfgen import canvas
     from reportlab.lib import colors
     from reportlab.lib.utils import ImageReader
     from reportlab.pdfbase import pdfmetrics
 
     _ensure_reportlab_fonts()
     reg_fonts = pdfmetrics.getRegisteredFontNames()
-    f_serif = 'Tinos' if 'Tinos' in reg_fonts else 'Times-Roman'
-    f_serif_bold = 'Tinos-Bold' if 'Tinos-Bold' in reg_fonts else 'Times-Bold'
-    f_sans = 'Arimo' if 'Arimo' in reg_fonts else 'Helvetica'
     f_sans_bold = 'Arimo-Bold' if 'Arimo-Bold' in reg_fonts else 'Helvetica-Bold'
 
-    buf = io.BytesIO()
-    page_w, page_h = landscape(A4)  # 297mm x 210mm
-    c = canvas.Canvas(buf, pagesize=(page_w, page_h))
-
-    template_candidates = [
-        os.path.join(settings.BASE_DIR, 'static', 'certificates', 'ras_template.jpg'),
-        os.path.join(settings.BASE_DIR, 'static', 'images', 'ras_template.jpg'),
-    ]
-    template_path = None
-    for cand in template_candidates:
-        if os.path.exists(cand):
-            template_path = cand
-            break
-
-    if template_path:
+    if template_path and os.path.exists(template_path):
         c.drawImage(template_path, 0, 0, width=page_w, height=page_h)
 
-    # Text & Line styling
     c.setFillColor(colors.HexColor('#000000'))
-    c.setStrokeColor(colors.HexColor('#000000'))
-    c.setLineWidth(0.7)
 
-    # Line 1: Student Name
-    c.setFont(f_serif, 11.5)
-    c.drawString(55.0 * mm, page_h - 84.7 * mm, 'This is to certify that Mr. / Miss')
-    c.line(120.0 * mm, page_h - 86.2 * mm, 261.0 * mm, page_h - 86.2 * mm)
-
+    # Line 1: Student Name (centered over line at y=86.2mm, baseline y=84.7mm)
     student_name = (cert.student_name or '').strip().upper()
     name_size = 14.0
     while c.stringWidth(student_name, f_sans_bold, name_size) > (136 * mm) and name_size > 7.5:
         name_size -= 0.5
     c.setFont(f_sans_bold, name_size)
-    c.drawCentredString(190.5 * mm, page_h - 84.7 * mm, student_name)
+    c.drawCentredString(191.4 * mm, page_h - 84.7 * mm, student_name)
 
-    # Line 2: Course Name
-    c.setFont(f_serif, 11.5)
-    c.drawString(55.0 * mm, page_h - 95.3 * mm, 'has successfully completed the course of')
-    c.line(120.0 * mm, page_h - 97.0 * mm, 261.0 * mm, page_h - 97.0 * mm)
-
-    course_raw = (cert.course.name if cert.course else '').strip().upper()
+    # Line 2: Course Name (centered over line at y=95.8mm, baseline y=94.3mm)
+    course_raw = (cert.course.name if cert.course else ('SPOKEN ENGLISH' if getattr(cert, 'is_spoken_english', False) else '')).strip().upper()
     course_disp = f'\u201c {course_raw} \u201d' if course_raw else ''
     course_size = 13.0
     while c.stringWidth(course_disp, f_sans_bold, course_size) > (136 * mm) and course_size > 7.5:
         course_size -= 0.5
     c.setFont(f_sans_bold, course_size)
-    c.drawCentredString(190.5 * mm, page_h - 95.3 * mm, course_disp)
+    c.drawCentredString(191.4 * mm, page_h - 94.3 * mm, course_disp)
 
-    # Line 3: Period and Year
-    c.setFont(f_serif, 11.5)
-    c.drawString(55.0 * mm, page_h - 105.8 * mm, 'during the period from')
-    c.line(93.0 * mm, page_h - 107.5 * mm, 110.5 * mm, page_h - 107.5 * mm)
-
+    # Line 3: Period & Year (baselines at y=106.2mm)
     from_str, to_str, year_str = format_period_wording(
         cert.course_start_date,
         cert.course_end_date,
         cert.issue_date
     )
     c.setFont(f_sans_bold, 10.5)
-    c.drawCentredString(101.75 * mm, page_h - 105.8 * mm, from_str)
+    c.drawCentredString(101.6 * mm, page_h - 106.2 * mm, from_str)
+    c.drawCentredString(132.5 * mm, page_h - 106.2 * mm, to_str)
+    c.drawCentredString(174.2 * mm, page_h - 106.2 * mm, year_str)
 
-    c.setFont(f_serif, 11.5)
-    c.drawString(114.5 * mm, page_h - 105.8 * mm, 'to')
-    c.line(121.0 * mm, page_h - 107.5 * mm, 142.5 * mm, page_h - 107.5 * mm)
+    # Line 5: Grade (centered over line at y=127.8mm, baseline y=126.3mm)
+    grade_val = (cert.grade or 'A').strip().upper()
+    grade_disp = f'\u201c{grade_val}\u201d'
+    c.setFont(f_sans_bold, 11)
+    c.drawCentredString(104.1 * mm, page_h - 126.3 * mm, grade_disp)
 
-    c.setFont(f_sans_bold, 10.5)
-    c.drawCentredString(131.75 * mm, page_h - 105.8 * mm, to_str)
+    # Line 6: Registration No (if present, left-aligned at x=93.0mm, baseline y=134.5mm)
+    reg_no = (cert.certificate_id or getattr(cert, 'registration_number', '') or '').strip()
+    if reg_no:
+        c.setFont(f_sans_bold, 10.5)
+        c.drawString(93.0 * mm, page_h - 134.5 * mm, reg_no)
 
-    c.setFont(f_serif, 11.5)
-    c.drawString(146.5 * mm, page_h - 105.8 * mm, 'in the year')
-    c.line(166.0 * mm, page_h - 107.5 * mm, 184.0 * mm, page_h - 107.5 * mm)
-
-    c.setFont(f_sans_bold, 10.5)
-    c.drawCentredString(175.0 * mm, page_h - 105.8 * mm, year_str)
-
-    c.setFont(f_serif, 11.5)
-    c.drawString(187.5 * mm, page_h - 105.8 * mm, 'from')
-
-    # Line 4: RAS Computer Education.
-    c.setFont(f_serif, 12)
-    c.drawString(55.0 * mm, page_h - 116.0 * mm, 'RAS Computer Education.')
-
-    # Line 5: Typing Speed or Grade
-    is_typing = getattr(cert, 'is_typing_course', False) or (getattr(cert, 'typing_speed_wpm', None) is not None)
-    if is_typing:
-        c.setFont(f_serif, 11.5)
-        c.drawString(55.0 * mm, page_h - 126.6 * mm, 'He / She has obtained speed of')
-        wpm = cert.typing_speed_wpm or 28
-        if getattr(cert, 'typing_speed_kph', None):
-            speed_str = f'\u201c {wpm} W.P.M. \u201d ({cert.typing_speed_kph} KPH)'
-        else:
-            speed_str = f'\u201c {wpm} W.P.M. \u201d'
-        c.setFont(f_sans_bold, 11)
-        speed_w = c.stringWidth(speed_str, f_sans_bold, 11)
-        speed_x = 106.0 * mm
-        c.drawString(speed_x, page_h - 126.6 * mm, speed_str)
-        c.line(speed_x - 1.5 * mm, page_h - 128.4 * mm, speed_x + speed_w + 1.5 * mm, page_h - 128.4 * mm)
-    else:
-        c.setFont(f_serif, 11.5)
-        c.drawString(55.0 * mm, page_h - 126.6 * mm, 'He / She has secured Grade')
-        grade_val = (cert.grade or 'A').strip().upper()
-        grade_str = f'\u201c {grade_val} \u201d'
-        c.setFont(f_sans_bold, 11)
-        gw = c.stringWidth(grade_str, f_sans_bold, 11)
-        gx = 105.0 * mm
-        c.drawString(gx, page_h - 126.6 * mm, grade_str)
-        c.line(gx - 2 * mm, page_h - 128.4 * mm, gx + gw + 2 * mm, page_h - 128.4 * mm)
-        c.setFont(f_serif, 11.5)
-        c.drawString(gx + gw + 6 * mm, page_h - 126.6 * mm, 'at our institute.')
-
-    # Date
-    c.line(57.5 * mm, page_h - 151.0 * mm, 88.5 * mm, page_h - 151.0 * mm)
+    # Line 7: Issue Date (centered over line at y=151.8mm, baseline y=150.2mm)
     date_str = cert.issue_date.strftime('%d.%m.%Y') if cert.issue_date else ''
     c.setFont(f_sans_bold, 11)
-    c.drawCentredString(73.0 * mm, page_h - 149.2 * mm, date_str)
-    c.setFont(f_serif, 10)
-    c.drawCentredString(73.0 * mm, page_h - 155.5 * mm, '(Date)')
+    c.drawCentredString(69.8 * mm, page_h - 150.2 * mm, date_str)
 
-    # Authority Signatory (STAMP & SIGNATURE SPACES COMPLETELY EMPTY ABOVE THE LINE)
-    c.line(212.0 * mm, page_h - 151.0 * mm, 250.0 * mm, page_h - 151.0 * mm)
-    c.setFont(f_serif, 10)
-    c.drawCentredString(231.0 * mm, page_h - 155.5 * mm, '(Authority Signatory)')
+    # Authority Signatory: Kept completely empty above line (x=237.4mm, y=151.8mm)
 
-    # QR Code in Footer Area (unobtrusive, clean, scannable)
+    # Top-Left QR Code (Box at x=15.0mm, y_top=12.0mm, w=25.0mm, h=28.0mm)
     try:
         verify_url = get_certificate_verify_url(cert, request=request)
         qr_img = generate_qr_code_image(verify_url, box_size=3, border=0)
@@ -872,17 +796,51 @@ def generate_ras_certificate_pdf(cert, request=None):
         qr_img.save(qr_buf, format='PNG')
         qr_buf.seek(0)
 
-        qr_size = 20 * mm
-        qr_x = 264.0 * mm
-        qr_y = 28.0 * mm
+        box_x = 15.0 * mm
+        box_y = page_h - 40.0 * mm
+        box_w = 25.0 * mm
+        box_h = 28.0 * mm
+        qr_size = 22.0 * mm
 
         c.setFillColor(colors.white)
         c.setStrokeColor(colors.HexColor('#CBD5E1'))
         c.setLineWidth(0.5)
-        c.roundRect(qr_x - 1.5 * mm, qr_y - 1.5 * mm, qr_size + 3 * mm, qr_size + 3 * mm, 1.5 * mm, fill=True, stroke=True)
-        c.drawImage(ImageReader(qr_buf), qr_x, qr_y, width=qr_size, height=qr_size)
+        c.roundRect(box_x, box_y, box_w, box_h, 2.0 * mm, fill=True, stroke=True)
+
+        c.drawImage(ImageReader(qr_buf), box_x + 1.5 * mm, box_y + 4.5 * mm, width=qr_size, height=qr_size)
+
+        c.setFillColor(colors.HexColor('#0F172A'))
+        c.setFont(f_sans_bold, 5.5)
+        c.drawCentredString(box_x + (box_w / 2.0), box_y + 1.8 * mm, 'SCAN TO VERIFY')
     except Exception:
         pass
+
+
+def generate_ras_certificate_pdf(cert, request=None):
+    """
+    Generates a high-quality A4 landscape PDF in memory for an RAS Computer Education certificate
+    using the official RAS Computer Education template background (RAS Computer Education.jpeg).
+    Matches authentic layout, typography, exact wording, and positions.
+    Stamp and signature areas are kept completely empty above the line.
+    """
+    import io
+    import os
+    from django.conf import settings
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.pdfgen import canvas
+
+    buf = io.BytesIO()
+    page_w, page_h = landscape(A4)  # 297mm x 210mm
+    c = canvas.Canvas(buf, pagesize=(page_w, page_h))
+
+    template_candidates = [
+        os.path.join(settings.BASE_DIR, 'static', 'images', 'RAS Computer Education.jpeg'),
+        os.path.join(settings.BASE_DIR, 'static', 'certificates', 'ras_template.jpg'),
+        os.path.join(settings.BASE_DIR, 'static', 'images', 'ras_template.jpg'),
+    ]
+    template_path = next((p for p in template_candidates if os.path.exists(p)), None)
+
+    _render_ras_certificate_canvas(c, cert, template_path, page_w, page_h, request=request)
 
     c.save()
     buf.seek(0)
@@ -892,7 +850,7 @@ def generate_ras_certificate_pdf(cert, request=None):
 def generate_ras_spoken_english_certificate_pdf(cert, request=None):
     """
     Generates a high-quality A4 landscape PDF in memory for an RAS Spoken English certificate
-    using the official RAS Spoken English template background.
+    using the official RAS Spoken English template background (RAS Spoken English.jpeg).
     Matches authentic layout, typography, exact wording, and positions.
     Stamp and signature areas are kept completely empty above the line.
     """
@@ -900,161 +858,23 @@ def generate_ras_spoken_english_certificate_pdf(cert, request=None):
     import os
     from django.conf import settings
     from reportlab.lib.pagesizes import A4, landscape
-    from reportlab.lib.units import mm
     from reportlab.pdfgen import canvas
-    from reportlab.lib import colors
-    from reportlab.lib.utils import ImageReader
-    from reportlab.pdfbase import pdfmetrics
-
-    _ensure_reportlab_fonts()
-    reg_fonts = pdfmetrics.getRegisteredFontNames()
-    f_serif = 'Tinos' if 'Tinos' in reg_fonts else 'Times-Roman'
-    f_serif_bold = 'Tinos-Bold' if 'Tinos-Bold' in reg_fonts else 'Times-Bold'
-    f_sans = 'Arimo' if 'Arimo' in reg_fonts else 'Helvetica'
-    f_sans_bold = 'Arimo-Bold' if 'Arimo-Bold' in reg_fonts else 'Helvetica-Bold'
 
     buf = io.BytesIO()
     page_w, page_h = landscape(A4)  # 297mm x 210mm
     c = canvas.Canvas(buf, pagesize=(page_w, page_h))
 
     template_candidates = [
+        os.path.join(settings.BASE_DIR, 'static', 'images', 'RAS Spoken English.jpeg'),
         os.path.join(settings.BASE_DIR, 'static', 'certificates', 'ras_spoken_english_template.jpg'),
-        os.path.join(settings.BASE_DIR, 'static', 'images', 'ras_spoken_english_template.jpg'),
         os.path.join(settings.BASE_DIR, 'static', 'images', 'RAS Spoken English copy.jpg.jpeg'),
-        os.path.join(settings.BASE_DIR, 'static', 'certificates', 'RAS Spoken English copy.jpg.jpeg'),
         os.path.join(settings.BASE_DIR, 'static', 'certificates', 'ras_template.jpg'),
     ]
-    template_path = None
-    for cand in template_candidates:
-        if os.path.exists(cand):
-            template_path = cand
-            break
+    template_path = next((p for p in template_candidates if os.path.exists(p)), None)
 
-    if template_path:
-        c.drawImage(template_path, 0, 0, width=page_w, height=page_h)
-
-    # Text & Line styling
-    c.setFillColor(colors.HexColor('#000000'))
-    c.setStrokeColor(colors.HexColor('#000000'))
-    c.setLineWidth(0.7)
-
-    # Line 1: Student Name
-    c.setFont(f_serif, 11.5)
-    c.drawString(55.0 * mm, page_h - 84.7 * mm, 'This is to certify that Mr. / Miss')
-    c.line(120.0 * mm, page_h - 86.2 * mm, 261.0 * mm, page_h - 86.2 * mm)
-
-    student_name = (cert.student_name or '').strip().upper()
-    name_size = 14.0
-    while c.stringWidth(student_name, f_sans_bold, name_size) > (136 * mm) and name_size > 7.5:
-        name_size -= 0.5
-    c.setFont(f_sans_bold, name_size)
-    c.drawCentredString(190.5 * mm, page_h - 84.7 * mm, student_name)
-
-    # Line 2: Course Name (SPOKEN ENGLISH)
-    c.setFont(f_serif, 11.5)
-    c.drawString(55.0 * mm, page_h - 95.3 * mm, 'has successfully completed the course of')
-    c.line(120.0 * mm, page_h - 97.0 * mm, 261.0 * mm, page_h - 97.0 * mm)
-
-    course_raw = (cert.course.name if cert.course else 'SPOKEN ENGLISH').strip().upper()
-    course_disp = f'\u201c {course_raw} \u201d'
-    course_size = 13.0
-    while c.stringWidth(course_disp, f_sans_bold, course_size) > (136 * mm) and course_size > 7.5:
-        course_size -= 0.5
-    c.setFont(f_sans_bold, course_size)
-    c.drawCentredString(190.5 * mm, page_h - 95.3 * mm, course_disp)
-
-    # Line 3: Period and Year
-    c.setFont(f_serif, 11.5)
-    c.drawString(55.0 * mm, page_h - 105.8 * mm, 'during the period from')
-    c.line(93.0 * mm, page_h - 107.5 * mm, 110.5 * mm, page_h - 107.5 * mm)
-
-    from_str, to_str, year_str = format_period_wording(
-        cert.course_start_date,
-        cert.course_end_date,
-        cert.issue_date
-    )
-    c.setFont(f_sans_bold, 10.5)
-    c.drawCentredString(101.75 * mm, page_h - 105.8 * mm, from_str)
-
-    c.setFont(f_serif, 11.5)
-    c.drawString(114.5 * mm, page_h - 105.8 * mm, 'to')
-    c.line(121.0 * mm, page_h - 107.5 * mm, 142.5 * mm, page_h - 107.5 * mm)
-
-    c.setFont(f_sans_bold, 10.5)
-    c.drawCentredString(131.75 * mm, page_h - 105.8 * mm, to_str)
-
-    c.setFont(f_serif, 11.5)
-    c.drawString(146.5 * mm, page_h - 105.8 * mm, 'in the year')
-    c.line(166.0 * mm, page_h - 107.5 * mm, 184.0 * mm, page_h - 107.5 * mm)
-
-    c.setFont(f_sans_bold, 10.5)
-    c.drawCentredString(175.0 * mm, page_h - 105.8 * mm, year_str)
-
-    c.setFont(f_serif, 11.5)
-    c.drawString(187.5 * mm, page_h - 105.8 * mm, 'from')
-
-    # Line 4: RAS Computer Education.
-    c.setFont(f_serif, 12)
-    c.drawString(55.0 * mm, page_h - 116.0 * mm, 'RAS Computer Education.')
-
-    # Line 5: Grade
-    c.setFont(f_serif, 11.5)
-    c.drawString(55.0 * mm, page_h - 126.6 * mm, 'He / She has secured Grade')
-    grade_val = (cert.grade or 'A').strip().upper()
-    grade_str = f'\u201c {grade_val} \u201d'
-    c.setFont(f_sans_bold, 11)
-    gw = c.stringWidth(grade_str, f_sans_bold, 11)
-    gx = 105.0 * mm
-    c.drawString(gx, page_h - 126.6 * mm, grade_str)
-    c.line(gx - 2 * mm, page_h - 128.4 * mm, gx + gw + 2 * mm, page_h - 128.4 * mm)
-    c.setFont(f_serif, 11.5)
-    c.drawString(gx + gw + 6 * mm, page_h - 126.6 * mm, 'at our institute.')
-
-    # Registration No (if present)
-    reg_no = (cert.certificate_id or cert.registration_number or '').strip()
-    if reg_no:
-        c.setFont(f_serif, 11)
-        c.drawString(55.0 * mm, page_h - 138.0 * mm, 'Registration No. :')
-        c.line(88.0 * mm, page_h - 139.5 * mm, 140.0 * mm, page_h - 139.5 * mm)
-        c.setFont(f_sans_bold, 10.5)
-        c.drawString(91.0 * mm, page_h - 138.0 * mm, reg_no)
-
-    # Date
-    c.line(57.5 * mm, page_h - 151.0 * mm, 88.5 * mm, page_h - 151.0 * mm)
-    date_str = cert.issue_date.strftime('%d.%m.%Y') if cert.issue_date else ''
-    c.setFont(f_sans_bold, 11)
-    c.drawCentredString(73.0 * mm, page_h - 149.2 * mm, date_str)
-    c.setFont(f_serif, 10)
-    c.drawCentredString(73.0 * mm, page_h - 155.5 * mm, '(Date)')
-
-    # Authority Signatory (STAMP & SIGNATURE SPACES COMPLETELY EMPTY ABOVE THE LINE)
-    c.line(212.0 * mm, page_h - 151.0 * mm, 250.0 * mm, page_h - 151.0 * mm)
-    c.setFont(f_serif, 10)
-    c.drawCentredString(231.0 * mm, page_h - 155.5 * mm, '(Authority Signatory)')
-
-    # QR Code in Footer Area
-    try:
-        verify_url = get_certificate_verify_url(cert, request=request)
-        qr_img = generate_qr_code_image(verify_url, box_size=3, border=0)
-        qr_buf = io.BytesIO()
-        qr_img.save(qr_buf, format='PNG')
-        qr_buf.seek(0)
-
-        qr_size = 20 * mm
-        qr_x = 264.0 * mm
-        qr_y = 28.0 * mm
-
-        c.setFillColor(colors.white)
-        c.setStrokeColor(colors.HexColor('#CBD5E1'))
-        c.setLineWidth(0.5)
-        c.roundRect(qr_x - 1.5 * mm, qr_y - 1.5 * mm, qr_size + 3 * mm, qr_size + 3 * mm, 1.5 * mm, fill=True, stroke=True)
-        c.drawImage(ImageReader(qr_buf), qr_x, qr_y, width=qr_size, height=qr_size)
-    except Exception:
-        pass
+    _render_ras_certificate_canvas(c, cert, template_path, page_w, page_h, request=request)
 
     c.save()
-    buf.seek(0)
-    return buf.getvalue()
     buf.seek(0)
     return buf.getvalue()
 
