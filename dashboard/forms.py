@@ -264,18 +264,6 @@ class AdminCertificateForm(forms.ModelForm):
         required=False,
         widget=forms.TextInput(attrs={'class': 'form-control', 'id': 'id_serial_number', 'placeholder': 'Serial No. (e.g. 4327)'})
     )
-    typing_speed_wpm = forms.IntegerField(
-        required=False,
-        min_value=1,
-        max_value=300,
-        widget=forms.NumberInput(attrs={'class': 'form-control', 'id': 'id_typing_speed_wpm', 'placeholder': 'Typing Speed (W.P.M. e.g. 28)', 'min': '1', 'max': '300'})
-    )
-    typing_speed_kph = forms.IntegerField(
-        required=False,
-        min_value=100,
-        max_value=30000,
-        widget=forms.NumberInput(attrs={'class': 'form-control', 'id': 'id_typing_speed_kph', 'placeholder': 'Typing Speed (KPH e.g. 6800)', 'min': '100', 'max': '30000'})
-    )
 
     class Meta:
         model = Certificate
@@ -283,7 +271,6 @@ class AdminCertificateForm(forms.ModelForm):
             'prefix', 'certificate_id', 'first_name', 'middle_name', 'last_name',
             'course', 'course_start_date', 'course_end_date', 'issue_date', 'grade',
             'student_photo', 'theory_marks', 'practical_marks', 'course_duration', 'serial_number',
-            'typing_speed_wpm', 'typing_speed_kph'
         ]
         widgets = {
             'certificate_id': forms.TextInput(attrs={'class': 'form-control', 'id': 'id_certificate_id', 'readonly': 'readonly'}),

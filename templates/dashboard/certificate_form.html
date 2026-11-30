@@ -179,21 +179,6 @@ form.ras-active-form select.form-control {
                 {% if form.grade.errors %}<div class="form-error">{{ form.grade.errors.0 }}</div>{% endif %}
             </div>
 
-            <div id="typing-speed-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                <div class="form-group">
-                    <label for="{{ form.typing_speed_wpm.id_for_label }}">Typing Speed (W.P.M.)</label>
-                    {{ form.typing_speed_wpm }}
-                    {% if form.typing_speed_wpm.errors %}<div class="form-error">{{ form.typing_speed_wpm.errors.0 }}</div>{% endif %}
-                    <small class="form-text text-muted" style="font-size: 0.8rem; color: #64748b;">e.g. 28 W.P.M. for Typing certificates</small>
-                </div>
-                <div class="form-group">
-                    <label for="{{ form.typing_speed_kph.id_for_label }}">Keystrokes (KPH)</label>
-                    {{ form.typing_speed_kph }}
-                    {% if form.typing_speed_kph.errors %}<div class="form-error">{{ form.typing_speed_kph.errors.0 }}</div>{% endif %}
-                    <small class="form-text text-muted" style="font-size: 0.8rem; color: #64748b;">e.g. 6800 KPH</small>
-                </div>
-            </div>
-
             <div style="display: flex; gap: 1rem; margin-top: 2rem;">
                 <button type="submit" class="btn btn-primary" style="flex: 1;">Save & Issue Certificate</button>
                 <a href="{% url 'dashboard:manage_certificates' %}" class="btn btn-outline-dark">Cancel</a>
@@ -454,7 +439,6 @@ document.addEventListener('DOMContentLoaded', function() {
     var courseSelect = document.getElementById('id_course');
     var citiContainer = document.getElementById('citi-fields-container');
     var gradeGroup = document.getElementById('grade-form-group');
-    var typingSpeedGroup = document.getElementById('typing-speed-group');
     var tmInput = document.getElementById('id_theory_marks');
     var pmInput = document.getElementById('id_practical_marks');
 
@@ -477,7 +461,6 @@ document.addEventListener('DOMContentLoaded', function() {
             if (formEl) formEl.classList.remove('ras-active-form');
             if (citiContainer) citiContainer.style.display = 'block';
             if (gradeGroup) gradeGroup.style.display = 'none';
-            if (typingSpeedGroup) typingSpeedGroup.style.display = 'none';
 
             if (courseSelect) {
                 var currentVal = courseSelect.value;
@@ -507,7 +490,6 @@ document.addEventListener('DOMContentLoaded', function() {
             if (formEl) formEl.classList.add('ras-active-form');
             if (citiContainer) citiContainer.style.display = 'none';
             if (gradeGroup) gradeGroup.style.display = 'block';
-            if (typingSpeedGroup) typingSpeedGroup.style.display = 'grid';
 
             if (courseSelect) {
                 var currentVal = courseSelect.value;
