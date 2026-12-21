@@ -11,6 +11,7 @@ LEGACY_CERTIFICATE_ID_REGEX = re.compile(r'^(RAS|CITI)-\d{4}-(0[1-9]|1[0-2])-[A-
 
 OFFICIAL_INSTITUTE_ADDRESS = "F-5, 2nd Floor, Surbhi Complex, Sector - 22, Nr. Gh-5 Circle, Gandhinagar, Gujarat - 382021"
 OFFICIAL_INSTITUTE_PIN = "382021"
+OFFICIAL_INSTITUTE_EMAIL = "info@rascomputer.com"
 
 
 def generate_six_digit_suffix():
@@ -1221,6 +1222,9 @@ def generate_citi_ccc_certificate_pdf(cert, request=None):
     c.setFillColor(colors.black)
     c.drawCentredString(center_x, height * (1 - 0.774) - (11.5 * 0.35), OFFICIAL_INSTITUTE_ADDRESS)
 
+    # k. Official Email (y 80.2%, regular, 11.5 pt, cleanly below address)
+    c.drawCentredString(center_x, height * (1 - 0.802) - (11.5 * 0.35), f"Email: {OFFICIAL_INSTITUTE_EMAIL}")
+
     # verify line (y 43.0%, ~8.5-9 pt, dark gray)
     verify_url = get_certificate_verify_url()
     verify_line = f"This Certificate can be verified on {verify_url}"
@@ -1456,6 +1460,11 @@ def generate_citi_marksheet_pdf(cert):
     ]))
     t_sum.wrapOn(c, 199.1, 27.8)
     t_sum.drawOn(c, 306.0, 841.89 - 600.8)
+
+    # 8. Official Email (Centered above bottom footer area)
+    c.setFont(f_reg, 10)
+    c.setFillColor(colors.black)
+    c.drawCentredString(width / 2.0, 841.89 * (1 - 0.908), f"Email: {OFFICIAL_INSTITUTE_EMAIL}")
 
     c.save()
     buf.seek(0)
